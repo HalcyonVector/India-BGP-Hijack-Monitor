@@ -1,15 +1,19 @@
 name: Capture live BGP traffic
 
-# Runs the monitor for 20 minutes four times a day and commits what it saw
+# Runs the monitor for 20 minutes up to eight times a day and commits what it saw
 # to docs/history/ (plus the dashboard's first-paint snapshot). This is the
 # project's dataset: the Render instance only watches while someone has the
 # dashboard open, and forgets everything when it sleeps.
 #
-# Budget: ~23 runner minutes a run, ~2,800 a month. Free and unlimited on
-# standard runners because the repo is public; Render isn't touched at all.
+# GitHub skips scheduled runs when it's busy: from 19 Nov to 9 Dec 2026 only
+# 36 of 4 x 21 = 84 slots ran. Eight slots a day aim for about four real
+# captures. Budget: ~23 runner minutes a run, at most ~5,500 a month if
+# every slot ran. Free and unlimited on standard runners because the repo
+# is public; Render isn't touched at all.
 on:
   schedule:
     - cron: "41 1,7,13,19 * * *"   # off the hour (GitHub delays :00 jobs) and clear of the 03:07 baseline job
+    - cron: "23 4,10,16,22 * * *"  # extra slots in between; the concurrency group stops any overlap
   workflow_dispatch:
     inputs:
       minutes:

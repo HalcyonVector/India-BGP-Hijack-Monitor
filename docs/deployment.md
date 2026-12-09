@@ -118,8 +118,8 @@ Instead:
 2. **Wake counter.** The badge counts the seconds while the server wakes,
    then live data replaces the saved data automatically.
 3. **Snapshot from the captures.** The `Capture live BGP traffic` workflow
-   runs the monitor on a GitHub Actions runner for 20 minutes four times a
-   day and saves the API's responses at the end of each run, so the saved
+   runs the monitor on a GitHub Actions runner for 20 minutes, scheduled
+   eight times a day (GitHub skips some scheduled runs when busy) and saves the API's responses at the end of each run, so the saved
    view is always a full one. It never touches Render.
 4. **No empty flash.** The saved panels stay until the woken server has
    received its first updates, then live data replaces them.

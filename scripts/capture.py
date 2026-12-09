@@ -1,5 +1,5 @@
 """
-Run the live monitor for a fixed window (in CI, four times a day) and fold
+Run the live monitor for a fixed window (in CI, scheduled up to eight times a day) and fold
 what it saw into committed history files, so the analysis rests on a growing
 dataset instead of whatever the free Render instance saw since it last woke.
 

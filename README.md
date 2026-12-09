@@ -1,6 +1,6 @@
 # India BGP Hijack Monitor: Live Route-Integrity Watch for India's Internet
 
-Who is announcing India's address space right now, and should they be? This project answers that from the real global routing feed. It reads every BGP announcement RIPE's route collectors hear for the address space of 9 networks run by India's largest ISPs (Airtel, Jio, BSNL, ACT Fibernet, Vodafone Idea, Tata Communications, Sify and RailTel), joins each one against a daily baseline of who normally originates that space, and grades any mismatch with RPKI: authorized by a ROA, unverifiable, or actively rejected. It also flags paths shaped like route leaks. A scheduled job watches the feed for 20 minutes four times a day and commits what it saw, so the analysis rests on a growing dataset: who announces inside whose space, how much churn each network sees, how RPKI coverage compares across networks (pooled over 20 weekly samples) and how the announced space drifts (122 daily snapshots since July 2026). The detector is also replayed over RIPE's raw archives of four documented incidents to check that it catches real hijacks and leaks, not just fabricated ones.
+Who is announcing India's address space right now, and should they be? This project answers that from the real global routing feed. It reads every BGP announcement RIPE's route collectors hear for the address space of 9 networks run by India's largest ISPs (Airtel, Jio, BSNL, ACT Fibernet, Vodafone Idea, Tata Communications, Sify and RailTel), joins each one against a daily baseline of who normally originates that space, and grades any mismatch with RPKI: authorized by a ROA, unverifiable, or actively rejected. It also flags paths shaped like route leaks. A scheduled job watches the feed for 20 minutes several times a day and commits what it saw, so the analysis rests on a growing dataset: who announces inside whose space, how much churn each network sees, how RPKI coverage compares across networks (pooled over 23 weekly samples) and how the announced space drifts (145 daily snapshots since July 2026). The detector is also replayed over RIPE's raw archives of four documented incidents to check that it catches real hijacks and leaks, not just fabricated ones.
 
 Built with Python (FastAPI, SQLite) and a single-file vanilla JS dashboard on keyless public data (RIPE RIS Live, RIPEstat and the RIS raw update archives).
 
@@ -8,9 +8,9 @@ Built with Python (FastAPI, SQLite) and a single-file vanilla JS dashboard on ke
 
 **Live demo:** [halcyonvector.github.io/India-BGP-Hijack-Monitor/frontend](https://halcyonvector.github.io/India-BGP-Hijack-Monitor/frontend/) (the page shows the most recent saved data at once, then switches to live data when the backend wakes, which can take up to a minute)
 
-![Dashboard heading, the key findings band (Airtel's 51.3% ROA coverage, 3 of 4 replayed incidents caught, 20,902 tracked prefixes) and the start of the live section](docs/screenshots/dashboard.png)
+![Dashboard heading, the key findings band (Airtel's 52.2% ROA coverage, 3 of 4 replayed incidents caught, 20,921 tracked prefixes, 15 networks seen in tracked space) and the start of the live section](docs/screenshots/dashboard.png)
 
-![Analysis section: captured history of flags per day and route churn per 1,000 prefixes, who announces inside whose space, and RPKI coverage pooled over 20 weekly samples with 95% confidence intervals](docs/screenshots/analysis.png)
+![Analysis section: captured history of flags per day and route churn per 1,000 prefixes, who announces inside whose space, and RPKI coverage pooled over 23 weekly samples with 95% confidence intervals](docs/screenshots/analysis.png)
 
 ---
 
@@ -27,11 +27,15 @@ Real results from running this, not projections:
 - **The first version never checked a single prefix.** The monitor read `announcement["prefix"]`, but RIS Live sends `announcement["prefixes"]` (a list). Every message raised a `KeyError` that websocket-client silently swallowed, so the early "zero false positives" result really meant zero checks. Fixed, and handler errors are now logged loudly.
 - **Once it actually ran, a "wrong" origin was usually fine.** In a ~15-minute live run (~48,000 prefix updates), most mismatched origins were Indian businesses (Canara Bank, Powergrid, Wipro, Morgan Stanley's India arm) announcing sub-blocks of their ISP's space, each **explicitly authorized by an RPKI ROA**. These are graded `info`. What's left as `warning` is the genuinely unverifiable case, such as AS135709 (Lightstorm) originating a /24 inside Sify's space with no ROA either way.
 - **"Critical" could never fire.** RIPEstat reports `invalid_asn` / `invalid_length`, never a bare `invalid`, so the original `== "invalid"` check never matched. A Pakistan Telecom (AS17557) announcement of Airtel's block now correctly comes out **critical**.
-- **Airtel announces its own space from three ASNs.** AS24560, AS9498 and AS45609 (its mobile network) are all Bharti Airtel, and runs flagged them as hijacking each other. They're now treated as siblings. Over 122 daily snapshots (11 July to 14 November 2026), AS24560's announced prefix count fell by 266 while AS9498's rose by 147, so space is moving between Airtel's own ASNs rather than disappearing.
-- **RPKI adoption is uneven, and one network stands apart.** Pooling all 20 weekly samples (600 prefixes per network, July to November 2026), Airtel's AS24560 has ROAs for **51.3%** of its prefixes (95% CI 47.3 to 55.3%). Every other network is between **90.5%** (Sify) and **99.5%** (Jio, BSNL). Single weeks put AS24560 anywhere from 37% to 67%; that swing is sampling noise from 30-prefix samples, not real change, which is why the dashboard pools them. RPKI can strongly back up a flag for most networks and only half the time for Airtel's main one.
-- **A "critical" flag can be a paperwork gap, and the path shows it.** The first 20-minute CI capture (19 November 2026, 7,103 messages) found 30 distinct flags from 12 networks: 29 ROA-authorised and one critical. That one is Wockhardt (AS141276) announcing 121.240.38.0/24 inside Tata Communications' space, which Tata's ROA rejects. But the path runs `6453 > 4755 > 141276`: Tata itself is carrying the route, so this reads as a customer missing from Tata's ROA rather than a hijack. RPKI says "invalid"; the AS path adds the context.
+- **Airtel announces its own space from three ASNs.** AS24560, AS9498 and AS45609 (its mobile network) are all Bharti Airtel, and runs flagged them as hijacking each other. They're now treated as siblings. Over 145 daily snapshots (11 July to 8 December 2026), AS24560's announced prefix count fell by 261 while AS9498's rose by 171, so space is moving between Airtel's own ASNs rather than disappearing.
+- **RPKI adoption is uneven, and one network stands apart.** Pooling all 23 weekly samples (690 prefixes per network, July to December 2026), Airtel's AS24560 has ROAs for **52.2%** of its prefixes (95% CI 48.4 to 55.9%). Every other network is between **90.7%** (Sify) and **99.6%** (Jio). Single weeks put AS24560 anywhere from 37% to 67%; that swing is sampling noise from 30-prefix samples, not real change, which is why the dashboard pools them. RPKI can strongly back up a flag for most networks and only half the time for Airtel's main one.
+- **Three weeks of captures: almost every flag is a normal delegation.** From 19 November to 9 December 2026 the CI job captured 12.0 hours of traffic (36 runs, 353,651 BGP messages). It recorded 52 distinct flags from 15 networks inside 5 of the tracked ISPs: **47 ROA-authorised, 3 unverifiable (warning) and 2 critical**, and no route-leak pattern. Powergrid Teleservices alone accounts for 18 of them, announcing blocks inside Sify's and Airtel's space.
+- **40% of the flags are Tata Communications talking to itself.** 21 of the 52 are Tata's own other networks (AS10199, Tata Communications Lanka AS18066 and Tata's global AS6453) announcing inside AS4755's space, the same pattern Airtel's three ASNs showed before they were grouped as siblings. All 21 are ROA-authorised, so they're `info`, but they are noise in the delegation table.
+- **Both "critical" flags look like paperwork gaps, and the path shows it.** Wockhardt (AS141276) announces 121.240.38.0/24 inside Tata's space and Powergrid (AS132215) announces 118.95.187.0/24 inside Sify's, and each ISP's ROA rejects them. But the paths run `6453 > 4755 > 141276` and `9498 > 132215`: an Indian ISP is carrying each route, which reads as a customer missing from a ROA rather than a hijack. RPKI says "invalid"; the AS path adds the context.
+- **The warnings cluster in Sify's space.** All three unverifiable flags are inside Sify's blocks, and two are Lightstorm's two networks (AS135709 and AS152144) announcing the same 223.31.200.0/24, one carried by Tata (`6453 > 4755 > 135709`) and one heard directly by a collector peer with no Indian ISP in the path.
 - **The detector catches real incidents in archived data.** Replayed over RIPE RIS's raw update files, it flagged Pakistan Telecom's 2008 YouTube hijack at 18:47:57 UTC (seen by 11 collector peers), all five of eNet's 2018 Route 53 /24s, and the 2019 Verizon leak with **AS396531 named as the leaker** across 62 prefixes and 24 peers. It **missed** the 2024 incident around Cloudflare's 1.1.1.1: the /32 hijack never reached a RIS collector, and the leak that did runs between regional networks with no Tier-1 on both sides, which the leak heuristic can't see.
-- **The tracked space is stable overall but not static.** Across the same 122 snapshots the total baseline grew from 20,737 to 20,895 prefixes (+158), with BSNL adding 131 and Sify unchanged at 2,225.
+- **The tracked space is stable overall but not static.** Across the same 145 snapshots the total baseline grew from 20,737 to 20,921 prefixes (+184), with BSNL adding 132 and Sify unchanged at 2,225.
+- **Churn isn't proportional to size.** Per hour watched and per 1,000 prefixes, BSNL (about 17,500), Sify (16,700) and Airtel's main ASN (15,900) see five to nine times the route updates of Jio (1,800) and Airtel's AS9498 (2,800).
 
 ---
 
@@ -65,7 +69,7 @@ Real results from running this, not projections:
 
 ### Captured History
 
-- **A dataset, not a moment:** GitHub Actions runs the monitor for 20 minutes four times a day and commits a daily summary and every distinct flag (90 days kept) to `docs/history/`.
+- **A dataset, not a moment:** GitHub Actions runs the monitor for 20 minutes, scheduled eight times a day, and commits a daily summary and every distinct flag (90 days kept) to `docs/history/`.
 - **Distinct flags per day by severity**, with hours watched and messages processed, so a quiet day and an unwatched day aren't confused.
 - **Route churn per 1,000 prefixes:** prefix updates per hour watched, normalised by each network's size, so a big ISP doesn't look busy just for being big.
 
@@ -138,7 +142,7 @@ The page reads like a short report: a key findings band of four headline numbers
 | **Database** | SQLite | No external database; live tables are bounded (24h of per-minute counts, newest 300 updates) |
 | **Frontend** | Vanilla HTML/CSS/JS | One file, no framework, no build step; hand-drawn SVG chart and graph |
 | **Testing** | FastAPI TestClient (httpx2) | Endpoint tests plus fixture-based detection tests |
-| **CI / Scheduling** | GitHub Actions | Tests on every push; 20-minute captures four times a day, a daily baseline and a weekly RPKI sample, each committing its results |
+| **CI / Scheduling** | GitHub Actions | Tests on every push; 20-minute captures several times a day, a daily baseline and a weekly RPKI sample, each committing its results |
 | **Replay** | mrtparse | Reads RIS MRT archive files for the incident replay (only that script needs it) |
 | **Hosting** | Render + GitHub Pages | Backend on Render, static frontend on GitHub Pages |
 
@@ -201,7 +205,7 @@ India-BGP-Hijack-Monitor/
 ├── run_monitor.bat                     # Restart-on-crash wrapper for a persistent local monitor
 ├── .github/workflows/
 │   ├── test.yml                        # Both test suites on every push
-│   ├── capture.yml                     # 4x a day: watch RIS Live 20 min, commit history + snapshot
+│   ├── capture.yml                     # Up to 8x a day: watch RIS Live 20 min, commit history + snapshot
 │   ├── refresh-baseline.yml            # Daily: rebuild baseline, append to history, commit
 │   └── refresh-rpki-coverage.yml       # Weekly: resample RPKI coverage, append to history, commit
 │
@@ -311,7 +315,7 @@ The tracked networks live in `backend/detector/targets.py` as a plain dict. The 
 
 The API and the live monitor run as one free Render web service (`render.yaml`), and GitHub Pages serves the dashboard and the committed `docs/` files. Render's free instance sleeps after 15 idle minutes and takes about 50s to wake, so the live panels first paint from the browser's cached responses or from `docs/dashboard-snapshot.json`, and the analysis panels read `docs/` directly from Pages.
 
-The dataset comes from GitHub Actions, not Render: `capture.yml` runs the monitor on a runner four times a day (about 2,800 runner minutes a month, free for a public repo), and the baseline and RPKI jobs append to their histories. Render ignores commits that only touch `docs/`, `frontend/`, `scripts/` or workflows (`buildFilter` in `render.yaml`), so this data doesn't use its build minutes.
+The dataset comes from GitHub Actions, not Render: `capture.yml` runs the monitor on a runner, scheduled eight times a day because GitHub skips scheduled runs when it's busy (at most about 5,500 runner minutes a month, free for a public repo), and the baseline and RPKI jobs append to their histories. Render ignores commits that only touch `docs/`, `frontend/`, `scripts/` or workflows (`buildFilter` in `render.yaml`), so this data doesn't use its build minutes.
 
 ---
 
@@ -339,7 +343,7 @@ Full detail, including past bugs and how they were found, in [docs/limitations.m
 - **Coverage is partial by design.** The monitor subscribes to the ~8 largest blocks per network (72 in total). A hijack of space entirely outside them would be missed.
 - **Route-leak detection is a heuristic.** Without AS relationship data it only sees a non-Tier-1 network between two Tier-1s. Leaks between regional networks (like the 2024 1.1.1.0/24 leak) are missed, and a Tier-1 list that's wrong about one network would cause false leads.
 - **It hasn't caught a live hijack of Indian space.** Recall is shown on fabricated fixtures and on 4 archived incidents (3 caught), none of them Indian; precision has been tested against real traffic.
-- **The captures are a sample of time:** 80 minutes a day, not continuous. Daily counts compare watched time, not the whole day, and a short incident between captures would be missed by the history.
+- **The captures are a sample of time,** and an uneven one: GitHub skips scheduled runs when it's busy, so the first three weeks got 1 to 3 captures a day (12 hours over 21 days), not a fixed amount. Daily counts compare watched time, not the whole day, and a short incident between captures would be missed by the history.
 - **RPKI coverage is estimated from samples** (30 random prefixes per network per week), pooled with confidence intervals rather than counted exhaustively.
 - **The Render deployment has no persistent disk.** A restart wipes events and live activity. The baseline and RPKI coverage rebuild themselves on boot; event history genuinely resets, and no fake history is seeded to hide that.
 - **One collector, no redundancy.** The monitor is a single process on a single machine.
@@ -354,7 +358,8 @@ Full detail, including past bugs and how they were found, in [docs/limitations.m
 - **More replayed incidents**, ideally ones involving Indian address space, to measure recall where it matters.
 - **Full-prefix coverage**, by splitting subscriptions across several RIS Live connections.
 - **Alerting** via a free channel (an RSS feed or email digest) for `warning` and `critical` events.
-- **More Indian networks**, and sibling groups for other multi-ASN companies.
+- **A Tata Communications sibling group** (AS4755, AS6453, AS10199, AS18066), which would remove 40% of the current flags as internal traffic, and sibling groups for other multi-ASN companies.
+- **More Indian networks.**
 - **An events timeline** that groups related announcements into one incident.
 
 ---

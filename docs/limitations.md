@@ -143,7 +143,9 @@
   The Tier-1 list is hand-maintained; a network wrongly on or off it would
   cause false leads or misses. Leak events are `warning`, never `critical`.
 - **The captured history is a sample of time.** `capture.yml` watches for
-  20 minutes four times a day (80 minutes a day). Daily counts describe
+  20 minutes, scheduled eight times a day, but GitHub skips scheduled runs
+  when it's busy: in the first three weeks only 1 to 3 captures ran a day
+  (12 hours over 21 days). Daily counts describe
   watched time, which is why churn is normalised per hour watched. An
   incident that starts and ends between captures is missing from the
   history, though the live dashboard sees it if someone has it open.
@@ -153,5 +155,5 @@
   work on real recorded data; it is not a recall rate for Indian space.
 - **Weekly RPKI samples swing by chance.** Each week draws a fresh random
   30 prefixes per network, so a single week for Airtel's AS24560 has ranged
-  from 37% to 67%. The dashboard pools all weeks (600 prefixes per network
-  by November 2026) and shows a 95% Wilson interval instead.
+  from 37% to 67%. The dashboard pools all weeks (690 prefixes per network
+  by December 2026) and shows a 95% Wilson interval instead.

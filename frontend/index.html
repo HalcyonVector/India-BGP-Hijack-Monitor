@@ -791,7 +791,7 @@
     <span class="group-num" aria-hidden="true">03</span>
     <div>
       <div class="group-title" role="heading" aria-level="2">Analysis</div>
-      <p class="group-lede">What the committed data shows: the 20-minute captures run four times a day, the weekly RPKI samples and the daily baselines.</p>
+      <p class="group-lede">What the committed data shows: 20-minute captures scheduled up to eight times a day, the weekly RPKI samples and the daily baselines.</p>
     </div>
   </div>
 
@@ -1404,7 +1404,7 @@ async function loadDrift() {
   `);
 }
 
-// ---- Captured history (CI runs the monitor 4x a day; docs/history/) ------
+// ---- Captured history (CI runs the monitor up to 8x a day; docs/history/) -
 
 const SEV_COLOUR = { critical: 'var(--critical)', warning: 'var(--warning)', info: 'var(--announce)' };
 
@@ -1439,7 +1439,7 @@ function renderDailyFlags(days) {
 
 function renderHistory(days, flags) {
   if (!days?.length) {
-    document.getElementById('histChart').innerHTML = `<div class="empty">No captures yet. The capture job runs four times a day and this fills in from the first run.</div>`;
+    document.getElementById('histChart').innerHTML = `<div class="empty">No captures yet. The capture job runs several times a day and this fills in from the first run.</div>`;
     return;
   }
   const minutes = days.reduce((s, d) => s + d.minutes, 0);
@@ -1662,7 +1662,7 @@ function renderFindings(days, flags, rpki, replay) {
       `${valid}% of their prefixes are ROA-authorised, ${crit} critical, over ${hours.toFixed(1)} hours of captured traffic.`, crit > 0);
   } else {
     finding('fCaptured', '<small style="margin:0">pending</small>', 'networks seen announcing inside tracked ISPs\' space',
-      'The capture job runs four times a day; this fills in from its first run.');
+      'The capture job runs several times a day; this fills in from its first run.');
   }
 }
 

@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from backend.detector.monitor import run_monitor  # noqa: E402
-from backend.detector.targets import TRACKED_ASNS  # noqa: E402
+from backend.detector.targets import TRACKED_ASNS, same_org  # noqa: E402
 from db import store  # noqa: E402
 
 HISTORY = ROOT / "docs" / "history"
@@ -90,6 +90,13 @@ def update_daily(start, end, messages, activity, events):
     return entry
 
 
+def is_sibling(row):
+    """True for an origin flag that a sibling group added since now explains
+    (e.g. Tata's own ASNs, grouped on 2026-12-10). Dropping these keeps the
+    stored history consistent with what the detector flags today."""
+    return row["type"] != "possible_route_leak" and same_org(row["observed_asn"], row["expected_asn"])
+
+
 def update_flags(end, events):
     data = read_json(FLAGS, {"entries": []})
     by_key = {e["key"]: e for e in data["entries"]}
@@ -108,7 +115,7 @@ def update_flags(end, events):
             row["runs_seen"] += 1
             run_keys.add(k)
     cutoff = end - FLAGS_KEEP_DAYS * 86400
-    entries = sorted((r for r in by_key.values() if r["last_seen"] >= cutoff),
+    entries = sorted((r for r in by_key.values() if r["last_seen"] >= cutoff and not is_sibling(r)),
                      key=lambda r: r["last_seen"], reverse=True)
     write_json(FLAGS, {"updated_at": end, "keep_days": FLAGS_KEEP_DAYS, "entries": entries})
     return len(entries)

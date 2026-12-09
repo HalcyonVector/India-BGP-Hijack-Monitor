@@ -157,3 +157,11 @@
   30 prefixes per network, so a single week for Airtel's AS24560 has ranged
   from 37% to 67%. The dashboard pools all weeks (690 prefixes per network
   by December 2026) and shows a 95% Wilson interval instead.
+- **Sibling groups are hand-maintained, and the daily chart predates the
+  Tata group.** Airtel's and Tata Communications' sibling ASNs were found
+  from the data (flags that were ROA-authorised announcements between one
+  company's own networks) and confirmed with RIPEstat. When a group is
+  added, `scripts/capture.py` drops the flags it explains from
+  `docs/history/flags.json`, but the per-day counts in
+  `monitor-daily.json` can't be split after the fact: days before
+  10 December 2026 still include the 21 Tata flags.

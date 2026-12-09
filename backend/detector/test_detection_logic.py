@@ -7,6 +7,7 @@ messages) proved precision; this proves the logic correctly flags a hijack
 when one occurs, using a deliberately fabricated scenario -- NOT a claim
 that a real historical incident was observed.
 """
+import ipaddress
 import sys
 from pathlib import Path
 
@@ -72,6 +73,16 @@ def run_tests():
     # 9. Airtel's untracked mobile ASN (AS45609) on Airtel space is not a hijack either
     v = classify_announcement(sub_prefix, 45609, exact, networks)
     results.append(("untracked sibling (AS45609 on AS24560 space) not flagged", v is not None and not v["flagged"]))
+
+    # 9b. Tata Communications' other networks announcing inside AS4755's space
+    # are internal, not flags; an unrelated origin in the same space still is.
+    tata = store.get_connection()
+    tata_block = store.top_prefixes_by_asn(tata, 4755, n=1)[0]
+    tata.close()
+    tata_sub = str(next(ipaddress.ip_network(tata_block).subnets(new_prefix=24)))
+    ok = all(not classify_announcement(tata_sub, sib, exact, networks)["flagged"] for sib in (6453, 10199, 18066))
+    ok = ok and classify_announcement(tata_sub, 141276, exact, networks)["flagged"]
+    results.append(("Tata siblings (AS6453/10199/18066 on AS4755 space) not flagged; others still are", ok))
 
     # 10. Route-leak heuristic: a smaller network between two Tier-1s.
     # The 2019-06-24 Verizon leak's real path shape: 396531 (Allegheny) took

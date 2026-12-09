@@ -8,7 +8,7 @@ Built with Python (FastAPI, SQLite) and a single-file vanilla JS dashboard on ke
 
 **Live demo:** [halcyonvector.github.io/India-BGP-Hijack-Monitor/frontend](https://halcyonvector.github.io/India-BGP-Hijack-Monitor/frontend/) (the page shows the most recent saved data at once, then switches to live data when the backend wakes, which can take up to a minute)
 
-![Dashboard heading, the key findings band (Airtel's 52.2% ROA coverage, 3 of 4 replayed incidents caught, 20,921 tracked prefixes, 15 networks seen in tracked space) and the start of the live section](docs/screenshots/dashboard.png)
+![Dashboard heading, the key findings band (Airtel's 52.2% ROA coverage, 3 of 4 replayed incidents caught, 20,921 tracked prefixes, 12 networks seen in tracked space) and the start of the live section](docs/screenshots/dashboard.png)
 
 ![Analysis section: captured history of flags per day and route churn per 1,000 prefixes, who announces inside whose space, and RPKI coverage pooled over 23 weekly samples with 95% confidence intervals](docs/screenshots/analysis.png)
 
@@ -29,8 +29,8 @@ Real results from running this, not projections:
 - **"Critical" could never fire.** RIPEstat reports `invalid_asn` / `invalid_length`, never a bare `invalid`, so the original `== "invalid"` check never matched. A Pakistan Telecom (AS17557) announcement of Airtel's block now correctly comes out **critical**.
 - **Airtel announces its own space from three ASNs.** AS24560, AS9498 and AS45609 (its mobile network) are all Bharti Airtel, and runs flagged them as hijacking each other. They're now treated as siblings. Over 145 daily snapshots (11 July to 8 December 2026), AS24560's announced prefix count fell by 261 while AS9498's rose by 171, so space is moving between Airtel's own ASNs rather than disappearing.
 - **RPKI adoption is uneven, and one network stands apart.** Pooling all 23 weekly samples (690 prefixes per network, July to December 2026), Airtel's AS24560 has ROAs for **52.2%** of its prefixes (95% CI 48.4 to 55.9%). Every other network is between **90.7%** (Sify) and **99.6%** (Jio). Single weeks put AS24560 anywhere from 37% to 67%; that swing is sampling noise from 30-prefix samples, not real change, which is why the dashboard pools them. RPKI can strongly back up a flag for most networks and only half the time for Airtel's main one.
-- **Three weeks of captures: almost every flag is a normal delegation.** From 19 November to 9 December 2026 the CI job captured 12.0 hours of traffic (36 runs, 353,651 BGP messages). It recorded 52 distinct flags from 15 networks inside 5 of the tracked ISPs: **47 ROA-authorised, 3 unverifiable (warning) and 2 critical**, and no route-leak pattern. Powergrid Teleservices alone accounts for 18 of them, announcing blocks inside Sify's and Airtel's space.
-- **40% of the flags are Tata Communications talking to itself.** 21 of the 52 are Tata's own other networks (AS10199, Tata Communications Lanka AS18066 and Tata's global AS6453) announcing inside AS4755's space, the same pattern Airtel's three ASNs showed before they were grouped as siblings. All 21 are ROA-authorised, so they're `info`, but they are noise in the delegation table.
+- **Three weeks of captures: almost every flag is a normal delegation.** From 19 November to 9 December 2026 the CI job captured 12.0 hours of traffic (36 runs, 353,651 BGP messages). After grouping Tata's own networks (next point), it recorded 31 distinct flags from 12 networks inside 5 of the tracked ISPs: **26 ROA-authorised, 3 unverifiable (warning) and 2 critical**, and no route-leak pattern. Powergrid Teleservices alone accounts for 18 of them, announcing blocks inside Sify's and Airtel's space.
+- **40% of the raw flags were Tata Communications talking to itself.** 21 of the first 52 were Tata's own other networks (AS10199, Tata Communications Lanka AS18066 and Tata's global AS6453) announcing inside AS4755's space, all ROA-authorised: the same pattern Airtel's three ASNs showed. Since 10 December 2026 the four are one sibling group (holders confirmed with RIPEstat), those 21 are dropped from the history, and the live monitor no longer flags them.
 - **Both "critical" flags look like paperwork gaps, and the path shows it.** Wockhardt (AS141276) announces 121.240.38.0/24 inside Tata's space and Powergrid (AS132215) announces 118.95.187.0/24 inside Sify's, and each ISP's ROA rejects them. But the paths run `6453 > 4755 > 141276` and `9498 > 132215`: an Indian ISP is carrying each route, which reads as a customer missing from a ROA rather than a hijack. RPKI says "invalid"; the AS path adds the context.
 - **The warnings cluster in Sify's space.** All three unverifiable flags are inside Sify's blocks, and two are Lightstorm's two networks (AS135709 and AS152144) announcing the same 223.31.200.0/24, one carried by Tata (`6453 > 4755 > 135709`) and one heard directly by a collector peer with no Indian ISP in the path.
 - **The detector catches real incidents in archived data.** Replayed over RIPE RIS's raw update files, it flagged Pakistan Telecom's 2008 YouTube hijack at 18:47:57 UTC (seen by 11 collector peers), all five of eNet's 2018 Route 53 /24s, and the 2019 Verizon leak with **AS396531 named as the leaker** across 62 prefixes and 24 peers. It **missed** the 2024 incident around Cloudflare's 1.1.1.1: the /32 hijack never reached a RIS collector, and the leak that did runs between regional networks with no Tier-1 on both sides, which the leak heuristic can't see.
@@ -47,7 +47,7 @@ Real results from running this, not projections:
 - **Baseline comparison:** each tracked network's currently-announced prefixes (from RIPEstat) are the ground truth. The covering prefix for any announcement is found by walking up its supernets (at most 32 lookups for IPv4), not by scanning all ~21k networks.
 - **More-specific detection:** `moreSpecific: true` subscriptions catch a /24 carved out of a normally-/16 block, not just exact-prefix mismatches.
 - **RPKI grading on every flag:** ROA authorizes the origin → `info`, no ROA → `warning`, ROA rejects the origin (`invalid_asn` / `invalid_length`) → `critical`.
-- **Sibling networks** of the same company (Airtel's AS24560, AS9498 and mobile AS45609) count as the same owner.
+- **Sibling networks** of the same company count as the same owner: Airtel's AS24560, AS9498 and mobile AS45609, and Tata Communications' AS4755, AS6453, AS10199 and AS18066.
 - **Repeat suppression:** the same (prefix, origin) is logged once per 6 hours, not on every re-announcement.
 - **Named offenders:** the observed origin is resolved to its holder organisation (RIPEstat as-overview), not left as a bare number.
 - **Route-leak heuristic:** a path where a network that isn't Tier-1 sits between two Tier-1 backbones (for example `701 > 396531 > 33154 > 3356`) is logged as a possible leak, naming the network that handed the route upward. One event per leaker and network per 6 hours, since one leak re-announces hundreds of prefixes.
@@ -122,7 +122,7 @@ The page reads like a short report: a key findings band of four headline numbers
 
 **How the data is cleaned and joined:**
 
-1. **Baseline:** RIPEstat's announced prefixes for each tracked ASN are stored as (prefix, owner ASN) and rebuilt daily. Airtel's three ASNs form one sibling group so they never flag each other.
+1. **Baseline:** RIPEstat's announced prefixes for each tracked ASN are stored as (prefix, owner ASN) and rebuilt daily. Airtel's three ASNs and Tata Communications' four form sibling groups, so they never flag each other, and stored flags a sibling group now explains are dropped from the history.
 2. **Stream:** each RIS Live message is split into one row per prefix (a message carries a list), the origin is the last AS in the path with prepending collapsed, and AS sets are skipped.
 3. **Join:** each announced prefix is matched to its covering baseline prefix by walking up its supernets (at most 32 lookups for IPv4). No covering prefix means untracked space, which is ignored.
 4. **Grade:** a mismatched origin is checked with RIPEstat's RPKI validator and graded `info`, `warning` or `critical`; the same (prefix, origin) is recorded once per 6 hours.
@@ -181,7 +181,7 @@ To deploy your own copy (Render for the API, GitHub Pages for the dashboard), fo
 ### Tests
 
 ```bash
-python backend/detector/test_detection_logic.py   # detection logic: 10 checks
+python backend/detector/test_detection_logic.py   # detection logic: 11 checks
 python backend/test_api.py                         # API endpoints: 11 checks
 ```
 
@@ -326,7 +326,7 @@ python backend/detector/test_detection_logic.py
 python backend/test_api.py
 ```
 
-**Detection logic (10 checks):** a legitimate exact match, a legitimate sub-prefix, a fabricated exact-prefix hijack, a fabricated sub-prefix hijack, unrelated space ignored, RPKI severity grading against RIPEstat's real status strings, AS-path upstream extraction (with prepending collapsed), Airtel's sibling ASNs (including its untracked mobile network) not being flagged, and the route-leak heuristic (the 2019 Verizon path shape, direct Tier-1 peering, prepending and Tier-1 sibling ASNs).
+**Detection logic (11 checks):** a legitimate exact match, a legitimate sub-prefix, a fabricated exact-prefix hijack, a fabricated sub-prefix hijack, unrelated space ignored, RPKI severity grading against RIPEstat's real status strings, AS-path upstream extraction (with prepending collapsed), Airtel's sibling ASNs (including its untracked mobile network) and Tata's not being flagged while an unrelated origin in Tata's space still is, and the route-leak heuristic (the 2019 Verizon path shape, direct Tier-1 peering, prepending and Tier-1 sibling ASNs).
 
 **API (11 checks), against the real FastAPI app:** response shapes, severity filtering, `limit` validation (over-max is rejected, not silently capped), drift always reporting a status, the `/api/live` shape, and `/api/check` verdicts: Jio's own block isn't flagged, a fabricated sub-prefix hijack is, and untracked space and bad input are handled.
 
@@ -358,7 +358,7 @@ Full detail, including past bugs and how they were found, in [docs/limitations.m
 - **More replayed incidents**, ideally ones involving Indian address space, to measure recall where it matters.
 - **Full-prefix coverage**, by splitting subscriptions across several RIS Live connections.
 - **Alerting** via a free channel (an RSS feed or email digest) for `warning` and `critical` events.
-- **A Tata Communications sibling group** (AS4755, AS6453, AS10199, AS18066), which would remove 40% of the current flags as internal traffic, and sibling groups for other multi-ASN companies.
+- **Sibling groups for other multi-ASN companies**, found the same way: by checking which flags are ROA-authorised announcements between one company's own networks.
 - **More Indian networks.**
 - **An events timeline** that groups related announcements into one incident.
 

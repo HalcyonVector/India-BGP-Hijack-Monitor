@@ -1,4 +1,4 @@
-# India BGP Hijack Monitor: Live Route-Integrity Watch for India's Internet
+﻿# India BGP Hijack Monitor: Live Route-Integrity Watch for India's Internet
 
 Who is announcing India's address space right now, and should they be? This project answers that from the real global routing feed. It reads every BGP announcement RIPE's route collectors hear for the address space of 9 networks run by India's largest ISPs (Airtel, Jio, BSNL, ACT Fibernet, Vodafone Idea, Tata Communications, Sify and RailTel), joins each one against a daily baseline of who normally originates that space, and grades any mismatch with RPKI: authorized by a ROA, unverifiable, or actively rejected. It also flags paths shaped like route leaks. A scheduled job watches the feed for 20 minutes several times a day and commits what it saw, so the analysis rests on a growing dataset: who announces inside whose space, how much churn each network sees, how RPKI coverage compares across networks (pooled over 23 weekly samples) and how the announced space drifts (145 daily snapshots since July 2026). The detector is also replayed over RIPE's raw archives of four documented incidents to check that it catches real hijacks and leaks, not just fabricated ones.
 
@@ -8,7 +8,7 @@ Built with Python (FastAPI, SQLite) and a single-file vanilla JS dashboard on ke
 
 **Live demo:** [halcyonvector.github.io/India-BGP-Hijack-Monitor/frontend](https://halcyonvector.github.io/India-BGP-Hijack-Monitor/frontend/) (the page shows the most recent saved data at once, then switches to live data when the backend wakes, which can take up to a minute)
 
-![Dashboard heading, the key findings band (Airtel's 52.2% ROA coverage, 3 of 4 replayed incidents caught, 20,921 tracked prefixes, 12 networks seen in tracked space) and the start of the live section](docs/screenshots/dashboard.png)
+![Dashboard heading, the key findings band (Airtel's 52.2% ROA coverage, 3 of 4 replayed incidents caught, 20,922 tracked prefixes, 12 networks seen in tracked space) and the start of the live section](docs/screenshots/dashboard.png)
 
 ![Analysis section: captured history of flags per day and route churn per 1,000 prefixes, who announces inside whose space, and RPKI coverage pooled over 23 weekly samples with 95% confidence intervals](docs/screenshots/analysis.png)
 

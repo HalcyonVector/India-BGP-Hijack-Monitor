@@ -2,15 +2,15 @@
 
 Who is announcing India's address space right now, and should they be? This project answers that from the real global routing feed. It reads every BGP announcement RIPE's route collectors hear for the address space of 9 networks run by India's largest ISPs (Airtel, Jio, BSNL, ACT Fibernet, Vodafone Idea, Tata Communications, Sify and RailTel), joins each one against a daily baseline of who normally originates that space, and grades any mismatch with RPKI: authorized by a ROA, unverifiable, or actively rejected. It also flags paths shaped like route leaks. A scheduled job watches the feed for 20 minutes several times a day and commits what it saw, so the analysis rests on a growing dataset: who announces inside whose space, how much churn each network sees, how RPKI coverage compares across networks (pooled over 23 weekly samples) and how the announced space drifts (145 daily snapshots since July 2026). The detector is also replayed over RIPE's raw archives of four documented incidents to check that it catches real hijacks and leaks, not just fabricated ones.
 
-Built with Python (FastAPI, SQLite) and a single-file vanilla JS dashboard on keyless public data (RIPE RIS Live, RIPEstat and the RIS raw update archives).
+Built with Python (FastAPI, SQLite) and a vanilla JS dashboard on keyless public data (RIPE RIS Live, RIPEstat and the RIS raw update archives).
 
 > **What it's for:** watching real route updates for Indian address space stream past, hop by hop, with every one checked against who should be announcing it, and testing any prefix and AS number against the same detector to see exactly what it would decide and why.
 
 **Live demo:** [halcyonvector.github.io/India-BGP-Hijack-Monitor/frontend](https://halcyonvector.github.io/India-BGP-Hijack-Monitor/frontend/) (the page shows the most recent saved data at once, then switches to live data when the backend wakes, which can take up to a minute)
 
-![Dashboard heading, the key findings band (Airtel's 52.2% ROA coverage, 3 of 4 replayed incidents caught, 20,922 tracked prefixes, 12 networks seen in tracked space) and the start of the live section](docs/screenshots/dashboard.png)
+![Dashboard opening view: a map of the world drawn outwards from India, with saffron lines to the cities whose RIPE collectors heard the latest route updates, beside the title, a ranked list of those cities and the live counts](docs/screenshots/dashboard.png)
 
-![Analysis section: captured history of flags per day and route churn per 1,000 prefixes, who announces inside whose space, and RPKI coverage pooled over 23 weekly samples with 95% confidence intervals](docs/screenshots/analysis.png)
+![What the record shows: flags per day by severity, route churn per 1,000 prefixes, who announces inside whose space, and RPKI coverage pooled over weekly samples with 95% confidence intervals](docs/screenshots/analysis.png)
 
 ---
 
@@ -56,8 +56,9 @@ Real results from running this, not projections:
 
 - **Live BGP feed:** real route updates as RIPE's collectors see them, each AS path drawn hop by hop with the origin highlighted, plus which collector heard it.
 - **Per-minute activity chart** of announcements vs. withdrawals over the last hour, and each network's share of that traffic.
-- **Who Carries India's Routes:** an interactive graph of the upstream networks (Arelion, Cogent, GTT, Tata and others) observed handing each ISP's routes to the rest of the internet. Hover a network to isolate its links.
-- **Per-ISP cards** with a 60-minute activity sparkline, top upstream and RPKI coverage.
+- **The world from India:** a map centred on India in an equidistant projection, so distance and direction from India are true. A dot runs out to the city of the RIPE collector that logged each update as it arrives, and the busiest cities are ranked beside it. It shows where an update was heard, never the physical cable route.
+- **Who carries India to the world:** an interactive graph of the upstream networks (Arelion, Cogent, GTT, Tata and others) observed handing each ISP's routes to the rest of the internet. Hover a network to isolate its links.
+- **A board of the nine networks** comparing 60-minute activity, prefixes, updates, top upstream and RPKI coverage row by row.
 
 
 
@@ -95,9 +96,9 @@ Real results from running this, not projections:
 - What the live server has flagged since it last woke: severity, type (exact, more-specific or possible leak), expected vs. observed AS, RPKI status and a short "why" tag (full explanation on hover). Filterable by severity; the first 12 rows show, with the rest one click away.
 
 
-### UI/UX: Analyst Report
+### UI/UX: Routes as Roads
 
-The page reads like a short report: a key findings band of four headline numbers computed from the committed data, then four numbered groups (01 Live, 02 Network, 03 Analysis, 04 Validation) with a sticky section nav. It's dark and matte; data is drawn in light grey, one saffron accent marks section numbers, headline findings and what is live or clickable, and amber and red appear only on warnings and critical flags, so a problem is never lost among decorative colour. Type is Inter, with monospace for prefixes, AS numbers and paths.
+The design comes from the subject. It opens on the map of routes leaving India, AS numbers are set as milestone plates, AS paths are drawn as stops joined by a road, and the type is Overpass, a family based on highway signs. The colours have fixed jobs on a matte bottle green: ivory for text and data, saffron for what is live or clickable and for routes, green for authorised by a ROA, yellow for unverifiable, red for rejected or low.
 
 ### Resilience & Accessibility
 
@@ -119,6 +120,7 @@ The page reads like a short report: a key findings band of four headline numbers
 | RIPEstat rpki-validation | REST | No | ROA status: `valid`, `invalid_asn`, `invalid_length` or `unknown` |
 | RIPEstat as-overview | REST | No | Holder organisation for an AS number |
 | [RIPE RIS raw data](https://data.ris.ripe.net/) | MRT update files (archive since 1999) | No | What collectors recorded during past incidents, for the replay |
+| [Natural Earth](https://www.naturalearthdata.com/) | GeoJSON, 1:110m land | No | Land outline for the map (public domain, no country borders) |
 
 **How the data is cleaned and joined:**
 
@@ -140,7 +142,7 @@ The page reads like a short report: a key findings band of four headline numbers
 | **Live data** | websocket-client | RIS Live subscription, run inline as a background thread on Render |
 | **HTTP** | requests | RIPEstat calls; holder-name lookups on their own throttled thread |
 | **Database** | SQLite | No external database; live tables are bounded (24h of per-minute counts, newest 300 updates) |
-| **Frontend** | Vanilla HTML/CSS/JS | One file, no framework, no build step; hand-drawn SVG chart and graph |
+| **Frontend** | Vanilla HTML/CSS/JS | No framework, no build step; hand-drawn SVG map, charts and graph |
 | **Testing** | FastAPI TestClient (httpx2) | Endpoint tests plus fixture-based detection tests |
 | **CI / Scheduling** | GitHub Actions | Tests on every push; 20-minute captures several times a day, a daily baseline and a weekly RPKI sample, each committing its results |
 | **Replay** | mrtparse | Reads RIS MRT archive files for the incident replay (only that script needs it) |
@@ -225,13 +227,15 @@ India-BGP-Hijack-Monitor/
 │   └── store.py                        # Connection, schema init, bounded writes
 │
 ├── frontend/
-│   └── index.html                      # The whole dashboard (deploy-aware API URL)
+│   ├── index.html                      # The dashboard (deploy-aware API URL)
+│   └── route-map.js                    # Generated map geometry: land outline, collector cities
 │
 ├── scripts/
 │   ├── capture.py                      # Run the monitor for N minutes, fold results into docs/history/
 │   ├── replay_incidents.py             # Replay documented incidents from RIS MRT archives
 │   ├── seed_baseline_history.py        # One-off: rebuilt the drift history from git
-│   └── seed_rpki_history.py            # One-off: rebuilt the weekly RPKI samples from git
+│   ├── seed_rpki_history.py            # One-off: rebuilt the weekly RPKI samples from git
+│   └── build_route_map.py              # One-off: projects the land outline and cities around India
 │
 └── docs/
     ├── deployment.md                   # Render + GitHub Pages guide

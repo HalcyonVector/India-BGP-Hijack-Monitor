@@ -30,7 +30,7 @@ concurrency:
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -42,8 +42,16 @@ jobs:
 
       - run: python db/store.py
 
+      # Last good prefix list per network, for when RIPEstat is slow. Entries
+      # can't be overwritten, so each run saves its own and restores the newest.
+      - uses: actions/cache@v4
+        with:
+          path: .baseline-cache
+          key: baseline-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: baseline-
+
       - name: Build baseline against live RIPEstat
-        run: python backend/detector/baseline.py
+        run: python backend/detector/baseline.py --cache .baseline-cache/baseline.json --allow-cached
 
       - name: Watch RIS Live and update the history files
         run: python scripts/capture.py --minutes "${{ github.event.inputs.minutes || '20' }}"

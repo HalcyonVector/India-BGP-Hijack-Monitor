@@ -165,3 +165,11 @@
   `docs/history/flags.json`, but the per-day counts in
   `monitor-daily.json` can't be split after the fact: days before
   10 December 2026 still include the 21 Tata flags.
+- **RIPEstat has slow spells, and a capture can run on a slightly old
+  baseline.** On 17 December 2026 one network's request timed out four
+  times and the whole capture was lost. Failed networks now get a second
+  pass, then captures fall back to that network's last good prefix list
+  (at most 7 days old, kept in the GitHub Actions cache). A block the
+  network started announcing since then would be judged against the older
+  list. The daily baseline job never uses the fallback, because it records
+  that day's counts: it fails and leaves a gap instead.

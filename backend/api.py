@@ -56,7 +56,7 @@ def maybe_start_inline_monitor():
     conn.close()
     if baseline_count == 0:
         print("No baseline found on boot -- building one now (first deploy only)...")
-        build_baseline()
+        build_baseline(second_pass_wait=5)  # the server can't answer until this returns
 
     if os.environ.get("RUN_MONITOR_INLINE") == "1":
         print("RUN_MONITOR_INLINE=1: starting the live monitor in a background thread...")

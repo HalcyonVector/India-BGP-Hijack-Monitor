@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 logs/*.log
 db/bgp_monitor.db
+.baseline-cache/

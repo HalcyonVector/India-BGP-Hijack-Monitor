@@ -8,7 +8,7 @@ Built with Python (FastAPI, SQLite) and a vanilla JS dashboard on keyless public
 
 **Live demo:** [halcyonvector.github.io/India-BGP-Hijack-Monitor/frontend](https://halcyonvector.github.io/India-BGP-Hijack-Monitor/frontend/) (the page shows the most recent saved data at once, then switches to live data when the backend wakes, which can take up to a minute)
 
-![Dashboard opening view: a map of the world drawn outwards from India, with saffron lines to the cities whose RIPE collectors heard the latest route updates, beside the title, a ranked list of those cities and the live counts](docs/screenshots/dashboard.png)
+![Dashboard opening view: a tree of recorded routes growing out of India across an ocean-blue world map, each of the nine networks in its own bright colour, ending in the cities whose RIPE collectors heard them, beside the title and above the live counts and key findings](docs/screenshots/dashboard.png)
 
 ![What the record shows: flags per day by severity, route churn per 1,000 prefixes, who announces inside whose space, and RPKI coverage pooled over weekly samples with 95% confidence intervals](docs/screenshots/analysis.png)
 
@@ -32,6 +32,7 @@ Real results from running this, not projections:
 - **Three weeks of captures: almost every flag is a normal delegation.** From 19 November to 9 December 2026 the CI job captured 12.0 hours of traffic (36 runs, 353,651 BGP messages). After grouping Tata's own networks (next point), it recorded 31 distinct flags from 12 networks inside 5 of the tracked ISPs: **26 ROA-authorised, 3 unverifiable (warning) and 2 critical**, and no route-leak pattern. Powergrid Teleservices alone accounts for 18 of them, announcing blocks inside Sify's and Airtel's space.
 - **40% of the raw flags were Tata Communications talking to itself.** 21 of the first 52 were Tata's own other networks (AS10199, Tata Communications Lanka AS18066 and Tata's global AS6453) announcing inside AS4755's space, all ROA-authorised: the same pattern Airtel's three ASNs showed. Since 10 December 2026 the four are one sibling group (holders confirmed with RIPEstat), those 21 are dropped from the history, and the live monitor no longer flags them.
 - **Both "critical" flags look like paperwork gaps, and the path shows it.** Wockhardt (AS141276) announces 121.240.38.0/24 inside Tata's space and Powergrid (AS132215) announces 118.95.187.0/24 inside Sify's, and each ISP's ROA rejects them. But the paths run `6453 > 4755 > 141276` and `9498 > 132215`: an Indian ISP is carrying each route, which reads as a customer missing from a ROA rather than a hijack. RPKI says "invalid"; the AS path adds the context.
+- **Most rejected announcements are leaked internal numbers.** By 18 December 2026 (63 captures, 21.0 hours, 483,022 messages) RPKI had rejected 23 of 56 flagged prefixes, and 20 of those 23 named a private AS number as the origin: mostly AS65120, 16 prefixes inside Tata Communications' space in one burst on 17 December. Private numbers (RFC 6996) are for use inside a network and should never appear in the global table. The recorded path, `142289 > 9583 > 4755 > 65120`, has Tata itself passing the route on, which points to a customer's internal number not being stripped rather than a hijack. The dashboard labels these separately.
 - **The warnings cluster in Sify's space.** All three unverifiable flags are inside Sify's blocks, and two are Lightstorm's two networks (AS135709 and AS152144) announcing the same 223.31.200.0/24, one carried by Tata (`6453 > 4755 > 135709`) and one heard directly by a collector peer with no Indian ISP in the path.
 - **The detector catches real incidents in archived data.** Replayed over RIPE RIS's raw update files, it flagged Pakistan Telecom's 2008 YouTube hijack at 18:47:57 UTC (seen by 11 collector peers), all five of eNet's 2018 Route 53 /24s, and the 2019 Verizon leak with **AS396531 named as the leaker** across 62 prefixes and 24 peers. It **missed** the 2024 incident around Cloudflare's 1.1.1.1: the /32 hijack never reached a RIS collector, and the leak that did runs between regional networks with no Tier-1 on both sides, which the leak heuristic can't see.
 - **The tracked space is stable overall but not static.** Across the same 145 snapshots the total baseline grew from 20,737 to 20,921 prefixes (+184), with BSNL adding 132 and Sify unchanged at 2,225.
@@ -56,7 +57,7 @@ Real results from running this, not projections:
 
 - **Live BGP feed:** real route updates as RIPE's collectors see them, each AS path drawn hop by hop with the origin highlighted, plus which collector heard it.
 - **Per-minute activity chart** of announcements vs. withdrawals over the last hour, and each network's share of that traffic.
-- **The world from India:** a map centred on India in an equidistant projection, so distance and direction from India are true. A dot runs out to the city of the RIPE collector that logged each update as it arrives, and the busiest cities are ranked beside it. It shows where an update was heard, never the physical cable route.
+- **The routing tree:** BGP spreads a route as a tree, so the map draws one. Each limb is the network that announced the space, each bough the first network to carry its route, and each twig ends at the city whose RIPE collector heard it. Branches thicken with the number of updates, a dot climbs the branch each new update took, and pointing at a branch reads out its full path. The map is an equidistant projection centred on India, so the cities sit at their true distance and direction; the forks are networks, not places.
 - **Who carries India to the world:** an interactive graph of the upstream networks (Arelion, Cogent, GTT, Tata and others) observed handing each ISP's routes to the rest of the internet. Hover a network to isolate its links.
 - **A board of the nine networks** comparing 60-minute activity, prefixes, updates, top upstream and RPKI coverage row by row.
 
@@ -96,9 +97,9 @@ Real results from running this, not projections:
 - What the live server has flagged since it last woke: severity, type (exact, more-specific or possible leak), expected vs. observed AS, RPKI status and a short "why" tag (full explanation on hover). Filterable by severity; the first 12 rows show, with the rest one click away.
 
 
-### UI/UX: Routes as Roads
+### UI/UX: Routes Under the Sea
 
-The design comes from the subject. It opens on the map of routes leaving India, AS numbers are set as milestone plates, AS paths are drawn as stops joined by a road, and the type is Overpass, a family based on highway signs. The colours have fixed jobs on a matte bottle green: ivory for text and data, saffron for what is live or clickable and for routes, green for authorised by a ROA, yellow for unverifiable, red for rejected or low.
+The map sets the palette. India's routes reach the world under the sea, so the page is the sea: one ocean colour that deepens gradually as you scroll, with no seams between sections, and sand for text and labels. The nine networks share one matched set of bright tones, like lit cables, and each keeps its own from the routing tree through the live feed, the network board and every chart. Red and pale yellow are reserved for what RPKI rejects or can't verify, and marigold for what is live, clickable or a headline number. Type is Overpass, a family based on highway signs, and AS paths are drawn as stops on a road.
 
 ### Resilience & Accessibility
 

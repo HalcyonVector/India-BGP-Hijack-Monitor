@@ -127,7 +127,7 @@ def write_snapshot(end):
 
     snapshot = {"saved_at": end, "source": "ci-capture"}
     with TestClient(app) as client:
-        for key, path in {"status": "/api/status", "asns": "/api/asns", "live": "/api/live",
+        for key, path in {"status": "/api/status", "asns": "/api/asns", "live": "/api/live?feed_limit=200",
                           "events": "/api/events?limit=50", "drift": "/api/baseline-drift"}.items():
             resp = client.get(path)
             resp.raise_for_status()

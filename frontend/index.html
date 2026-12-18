@@ -4,41 +4,38 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>India BGP Hijack Monitor</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1713'/%3E%3Cg stroke='%23ff9d3c' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M19 18 5 10M19 18 13 4M19 18 4 24M19 18 28 27'/%3E%3C/g%3E%3Ccircle cx='19' cy='18' r='4.6' fill='%23f4efe1'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23123f50'/%3E%3Cg fill='none' stroke-width='3' stroke-linecap='round'%3E%3Cpath stroke='%23f2719f' d='M16 27C16 13 9 14 7 6'/%3E%3Cpath stroke='%23ff9f4a' d='M16 27C16 13 23 14 25 5'/%3E%3Cpath stroke='%2374b4ff' d='M16 27V4'/%3E%3C/g%3E%3Ccircle cx='16' cy='27' r='3.4' fill='%23fbeed3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;700;800;900&family=Overpass+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  /* Routes are roads: Overpass is a highway-sign typeface, AS numbers are set
-     as milestone plates, and the hero is a map of the world from India.
-     Colour roles: ivory = text and data; saffron = live or clickable, and
-     routes being announced; green = authorised by a ROA; yellow = can't be
-     verified; red = rejected or low. */
+  /* The map sets the palette. India's routes reach the world under the sea, so
+     the page is the sea: one ocean colour that deepens as you scroll, with no
+     seams between sections. Sand, the colour of land and charts, is for text.
+     The nine networks share one matched set of bright tones, like lit cables,
+     and each keeps its own through every chart. Marigold = live, clickable,
+     headline; signal red = rejected or low; pale yellow = can't be verified. */
   :root {
-    --page:        #0b1713;
-    --raised:      #10211b;
-    --solid:       #15291f;
-    --surface:     transparent;
-    --surface-2:   #1a3128;
-    --land:        #1d382d;
-    --ink:         #f4efe1;
-    --ink-2:       #d3d6c8;
-    --ink-muted:   #93a89b;
-    --border:      #22392f;
-    --border-hi:   #3d5a4c;
-    --good:        #58c28c;
-    --warning:     #f2d24b;
-    --critical:    #ff6f5e;
-    --accent:      #ff9d3c;
-    --accent-ink:  #221303;
-    --announce:    #e4dfcd;
-    --withdraw:    #5d7d6d;
-    --plate:       #f4efe1;
-    --plate-ink:   #14231c;
-    --gutter:      clamp(18px, 4.5vw, 64px);
-    --mono:        "Overpass Mono", ui-monospace, Consolas, monospace;
-    --radius:      5px;
+    --depth-1: #123f50; --depth-2: #0f3546; --depth-3: #0d2c3c; --depth-4: #0b2332; --depth-5: #091a27;
+    --page: var(--depth-1); --solid: rgba(160,215,225,0.13); --surface: transparent; --surface-2: rgba(160,215,225,0.12);
+    --panel: rgba(140,205,220,0.075);
+    --sea: #0d3040; --land: #23525f; --ring: #2f6375; --dot: #6f9fac; --label-halo: #0d3040;
+    --ink: #fbeed3; --ink-2: #dfe0d2; --ink-muted: #a9c0c2; --border: rgba(170,215,225,0.16); --border-hi: rgba(190,225,232,0.38);
+    --good: #6f9fac; --good-text: #bcd3d5; --warning: #ffe08a; --warning-fill: #ffe08a; --critical: #ff8f80;
+    --accent: #ffbe4d; --accent-ink: #0d2c3c; --accent-hover: #ffd07e;
+    --announce: #fbeed3; --withdraw: #5f8f9d; --plate: #fbeed3; --plate-ink: #0d2c3c;
+    --gutter: clamp(18px, 4.5vw, 64px);
+    --mono: "Overpass Mono", ui-monospace, Consolas, monospace;
+    --radius: 6px;
   }
+  [style*="--isp"] { --c: var(--isp); }
+  .hero { background: var(--depth-1); color: var(--ink-2); }
+  .findings-ground { background: linear-gradient(var(--depth-1), var(--depth-2)); }
+  #g-live { background: linear-gradient(var(--depth-2), var(--depth-3)); }
+  #g-network { background: linear-gradient(var(--depth-3), var(--depth-4)); }
+  #g-analysis { background: linear-gradient(var(--depth-4), var(--depth-5)); }
+  #g-validation, .foot-bleed { background: var(--depth-5) !important; }
+  .panel, .table-wrap, .board, .graph-wrap, #driftWrap, .incident, .sim { background: var(--panel); border-radius: 12px; padding: 22px 24px; }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; background: var(--page); }
   body {
@@ -50,7 +47,7 @@
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 3px; }
   h1, h2, h3, .group-title { font-weight: 800; color: var(--ink); text-wrap: balance; }
   .api-error-banner {
-    padding: 10px var(--gutter); background: var(--warning); color: #221c00; font-size: 14px; font-weight: 600; text-align: center;
+    padding: 10px var(--gutter); background: var(--warning-fill); color: #0b2332; font-size: 14px; font-weight: 600; text-align: center;
   }
 
   /* An AS number as a milestone plate */
@@ -61,8 +58,8 @@
   }
 
   /* ---- Hero: the world from India ---- */
-  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--border); }
-  .hero-inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); max-width: 1480px; margin: 0 auto; }
+  .hero { position: relative; overflow: hidden; }
+  .hero-inner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr); max-width: 1480px; margin: 0 auto; }
   .hero-text { position: relative; z-index: 2; padding: clamp(28px, 5vh, 56px) 0 34px var(--gutter); display: flex; flex-direction: column; justify-content: center; }
   h1 { margin: 22px 0 16px; font-size: clamp(42px, 5.6vw, 84px); font-weight: 900; line-height: 0.95; letter-spacing: -0.035em; }
   .hero-lede { margin: 0; max-width: 46ch; font-size: clamp(16px, 1.25vw, 19px); line-height: 1.5; color: var(--ink-2); }
@@ -71,34 +68,53 @@
   .live-badge::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ink-muted); flex: none; }
   .live-badge.live { color: var(--accent); }
   .live-badge.live::before { background: var(--accent); animation: pulse 1.8s ease-out infinite; }
-  @keyframes pulse { from { box-shadow: 0 0 0 0 rgba(255,157,60,0.55); } to { box-shadow: 0 0 0 10px rgba(255,157,60,0); } }
+  @keyframes pulse { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); } to { box-shadow: 0 0 0 10px transparent; } }
   .stale-note { font-size: 13px; color: var(--ink-muted); max-width: 44ch; line-height: 1.4; }
   .heard { margin-top: 30px; max-width: 460px; }
   .heard-title { font-size: 14px; color: var(--ink-muted); margin-bottom: 8px; }
   .heard ol { margin: 0; padding: 0; list-style: none; min-height: 132px; }
   .heard li { display: grid; grid-template-columns: 108px minmax(0, 1fr) 84px; gap: 12px; align-items: center; height: 26px; font-size: 14px; }
   .heard li b { color: var(--ink); font-weight: 700; }
-  .heard li i { height: 6px; background: var(--accent); border-radius: 1px; min-width: 2px; transition: width 500ms ease; }
+  .heard li i { height: 8px; background: var(--ink); border-radius: 1px; min-width: 2px; transition: width 500ms ease; }
   .heard li span { text-align: right; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
 
   .map { position: relative; min-width: 0; align-self: end; }
   .map svg { display: block; width: 100%; height: auto; }
-  .map .sea { fill: #0e1d18; }
+  .map .sea { fill: var(--sea); }
   .map .land { fill: var(--land); }
-  .map .ring { fill: none; stroke: #2a4639; stroke-width: 1; stroke-dasharray: 2 5; }
-  .map .ring-label { fill: #6f8a7c; font-size: 13px; text-anchor: middle; }
-  .map .spoke { stroke: #f4efe1; stroke-opacity: 0.1; stroke-width: 1; }
-  .map .spoke.on { stroke: var(--accent); stroke-opacity: 0.75; stroke-linecap: round; transition: stroke-width 500ms ease; }
-  .map .city { fill: #6f8a7c; }
+  .map .city.on { fill: var(--ink); stroke: var(--sea); stroke-width: 2; }
+  .map .ring { fill: none; stroke: var(--ring); stroke-width: 1; stroke-dasharray: 2 5; }
+  .map .ring-label { fill: var(--ink-muted); font-size: 13px; text-anchor: middle; }
+  .branch { fill: none; stroke: var(--c, var(--ink)); stroke-linecap: round; transition: stroke-opacity 160ms ease; }
+  .branch-hit { fill: none; stroke: transparent; stroke-width: 14px; pointer-events: stroke; cursor: pointer; }
+  .branch.twig { stroke-opacity: 0.85; }
+  .fork { fill: var(--c, var(--ink)); }
+  #tree.picked .branch { stroke-opacity: 0.12; }
+  #tree.picked .fork { opacity: 0; }
+  #tree.picked .branch.on { stroke-opacity: 1; }
+  .branch.grow { stroke-dasharray: 1; stroke-dashoffset: 1; animation: grow 620ms ease-out forwards; animation-delay: calc((var(--d) - 1) * 420ms); }
+  @keyframes grow { to { stroke-dashoffset: 0; } }
+  .key { position: absolute; right: var(--gutter); top: 17%; margin: 0; padding: 12px 16px 8px; list-style: none; font-size: 14px; color: var(--ink); background: #0b2332e0; border-radius: 8px; }
+  .key li { display: flex; align-items: center; gap: 9px; padding: 2px 0; cursor: default; white-space: nowrap; }
+  .key i { width: 20px; height: 6px; border-radius: 3px; background: var(--c); }
+  .tree-read { position: absolute; right: var(--gutter); bottom: 18px; margin: 0; max-width: 72%; padding: 8px 12px 6px; background: var(--page); color: var(--ink-2); font-size: 14px; line-height: 1.5; text-align: right; border-radius: 4px; }
+  .tree-read b { color: var(--ink); }
+  .tree-read i { display: inline-block; width: 7px; height: 10px; margin: 0 4px; background: var(--ink-muted); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .map .city { fill: var(--dot); }
   .map .city.on { fill: var(--ink); }
-  .map .city-label { fill: var(--ink); font-size: 17px; font-weight: 700; paint-order: stroke; stroke: #0e1d18; stroke-width: 5px; stroke-linejoin: round; }
-  .map .india { fill: var(--accent); }
-  .map .india-label { fill: var(--ink); font-size: 23px; font-weight: 900; paint-order: stroke; stroke: var(--land); stroke-width: 5px; stroke-linejoin: round; }
-  .map .pulse { fill: var(--ink); stroke: var(--accent); stroke-width: 3; }
+  .map .city-label { fill: var(--ink); font-size: 17px; font-weight: 700; paint-order: stroke; stroke: var(--sea); stroke-width: 5px; stroke-linejoin: round; }
+  .map .city-label, .map .india-label { fill: var(--ink); stroke: var(--sea); stroke-width: 6px; }
+  .map .ring-label { paint-order: stroke; stroke: var(--sea); stroke-width: 4px; fill: var(--ink-muted); }
+  .casing { fill: none; stroke: var(--sea); stroke-linecap: round; }
+  #tree.picked .casing { stroke-opacity: 0; }
+  .map .india { fill: var(--ink); stroke: var(--sea); stroke-width: 3; }
+  .map .india-label { fill: var(--ink); font-size: 23px; font-weight: 900; paint-order: stroke; stroke: var(--label-halo, var(--land)); stroke-width: 5px; stroke-linejoin: round; }
+  .map .pulse { fill: #fffaf0; stroke: var(--c, var(--ink)); stroke-width: 4; }
   .map .pulse.withdraw { fill: var(--page); stroke: var(--ink-2); stroke-width: 2; }
   .map-note { margin: 14px 0 0; font-size: 13px; color: var(--ink-muted); line-height: 1.5; }
 
-  .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1480px; margin: 0 auto; padding: 0 var(--gutter); border-top: 1px solid var(--border); min-height: 118px; }
+  .stat-ground { border-top: 1px solid var(--border); }
+  .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 1480px; margin: 0 auto; padding: 0 var(--gutter); min-height: 118px; }
   .stat-tile { padding: 20px 20px 18px; border-left: 1px solid var(--border); }
   .stat-tile:first-child { border-left: 0; padding-left: 0; }
   .stat-tile .value { font-size: 32px; font-weight: 800; color: var(--ink); line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
@@ -111,7 +127,7 @@
   @keyframes flash { from { color: var(--accent); } }
 
   /* ---- Nav ---- */
-  .section-nav { position: sticky; top: 0; z-index: 20; display: flex; gap: 30px; padding: 0 var(--gutter); background: var(--page); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+  .section-nav { position: sticky; top: 0; z-index: 20; display: flex; gap: 30px; padding: 0 var(--gutter); background: #0b2332f5; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
   .section-nav::-webkit-scrollbar { display: none; }
   .section-nav a { padding: 16px 0 12px; font-size: 15px; font-weight: 700; color: var(--ink-muted); text-decoration: none; border-bottom: 3px solid transparent; white-space: nowrap; }
   .section-nav a:hover { color: var(--ink); }
@@ -124,14 +140,15 @@
   .finding .f-num small { font-size: 0.5em; font-weight: 800; letter-spacing: -0.01em; margin-left: 0.18em; color: var(--ink-muted); }
   .finding .f-lbl { margin-top: 10px; font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--ink); text-wrap: balance; }
   .finding .f-note { margin-top: 8px; font-size: 14px; line-height: 1.5; color: var(--ink-muted); }
+  .finding + .finding .f-num { color: var(--accent); }
   #fRpki .f-num { font-size: clamp(72px, 9vw, 138px); color: var(--critical); line-height: 0.82; }
   #fRpki .f-num small { color: var(--critical); font-size: 0.42em; }
   #fRpki .f-lbl { font-size: 20px; margin-top: 18px; }
   .finding + .finding { padding-top: 8px; }
 
   /* ---- Sections ---- */
-  .group { padding: 72px 0 84px; border-top: 1px solid var(--border); scroll-margin-top: 48px; }
-  .group.raised { background: var(--raised); --solid: #1a3128; --surface-2: #1f392e; --border: #294438; }
+  .group { padding: 72px 0 84px; scroll-margin-top: 48px; }
+  .group.raised { border-top: 0; }
   .group-title { font-size: clamp(32px, 4vw, 56px); font-weight: 900; letter-spacing: -0.035em; line-height: 1; }
   .group-lede { text-wrap: pretty; margin: 14px 0 44px; max-width: 64ch; font-size: 17px; color: var(--ink-2); }
   section { margin-bottom: 60px; min-width: 0; }
@@ -153,10 +170,10 @@
     border: 1px solid var(--border-hi); border-radius: var(--radius); padding: 8px 14px 6px; cursor: pointer; transition: border-color 120ms ease;
   }
   select:hover, button:hover { border-color: var(--accent); }
-  select option { background: var(--solid); }
+  select option { background: #0d2c3c; }
 
   /* ---- Live feed ---- */
-  .live-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px; }
+  .live-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; }
   .feed-panel { display: flex; flex-direction: column; }
   .feed { flex: 1; min-height: 430px; contain: size; overflow: hidden; border-top: 1px solid var(--border-hi); }
   .feed.overflowing { mask-image: linear-gradient(black calc(100% - 56px), transparent); -webkit-mask-image: linear-gradient(black calc(100% - 56px), transparent); }
@@ -170,20 +187,21 @@
   .path-road { display: flex; align-items: center; margin-top: 7px; overflow: hidden; }
   .hop { flex: none; font-family: var(--mono); font-size: 12.5px; line-height: 1; padding: 5px 7px 4px; border-radius: 4px; color: var(--ink-2); background: var(--surface-2); }
   .hop + .hop { margin-left: 18px; position: relative; }
-  .hop + .hop::before { content: ""; position: absolute; right: 100%; top: 50%; width: 18px; height: 2px; background: var(--accent); }
+  .hop + .hop::before { content: ""; position: absolute; right: 100%; top: 50%; width: 18px; height: 3px; background: var(--c, var(--ink)); }
   .hop.tracked { color: var(--ink); font-weight: 700; }
-  .hop.origin { background: var(--plate); color: var(--plate-ink); font-weight: 700; }
+  .hop.origin { background: var(--c, var(--plate)); color: #0b2332; font-weight: 700; }
   .feed-empty { color: var(--ink-muted); padding: 40px 0; }
   .axis-x { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12.5px; color: var(--ink-muted); }
 
   .share-row { display: grid; grid-template-columns: 124px minmax(0, 1fr) 62px; gap: 12px; align-items: center; height: 28px; font-size: 14px; }
   .share-row .nm { color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .share-row .bar { height: 10px; }
-  .share-row .bar span { display: block; height: 100%; background: var(--announce); transition: width 600ms ease; }
+  .share-row .bar span { display: block; height: 100%; background: var(--c, var(--announce)); transition: width 600ms ease; }
   .share-row .n { text-align: right; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 
   /* ---- Tables ---- */
-  .table-wrap { overflow-x: auto; border-top: 1px solid var(--border-hi); }
+  .table-wrap { overflow-x: auto; padding-top: 10px !important; }
+  .table-wrap tbody tr:last-child td { border-bottom: 0; }
   table { width: 100%; min-width: 640px; border-collapse: collapse; }
   th, td { text-align: left; padding: 13px 18px 11px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
   th { font-size: 13px; font-weight: 600; color: var(--ink-muted); padding-top: 11px; }
@@ -200,7 +218,7 @@
   .badge::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
   .badge.critical { color: var(--critical); }
   .badge.warning { color: var(--warning); }
-  .badge.info { color: var(--good); }
+  .badge.info { color: var(--good-text); }
   td.rpki-invalid { color: var(--critical); font-weight: 700; }
   .why-tag.info { color: var(--ink-muted); }
   .why-tag.warning { color: var(--warning); }
@@ -208,14 +226,15 @@
   .table-caption { padding: 14px 0 0; font-size: 14px; color: var(--ink-muted); max-width: 92ch; }
   .table-caption b { color: var(--ink); }
   .rpki-mix { display: inline-flex; gap: 12px; white-space: nowrap; }
-  .rpki-mix .v { color: var(--good); }
+  .rpki-mix .v { color: var(--good-text); }
   .rpki-mix .u { color: var(--warning); }
   .rpki-mix .x { color: var(--critical); font-weight: 700; }
   td.path { font-family: var(--mono); font-size: 13px; white-space: nowrap; }
   .more { margin-top: 18px; }
 
   /* ---- The nine networks, as a board ---- */
-  .board { border-top: 1px solid var(--border-hi); }
+  .board { padding-top: 8px !important; padding-bottom: 8px !important; }
+  .board-row:last-child { border-bottom: 0 !important; }
   .board-row { display: grid; grid-template-columns: 84px minmax(150px, 1.3fr) minmax(120px, 1.2fr) 84px 96px minmax(150px, 1.3fr) minmax(150px, 1fr); gap: 0 22px; align-items: center; min-height: 62px; border-bottom: 1px solid var(--border); }
   .board-head { min-height: 40px; font-size: 13px; color: var(--ink-muted); }
   .board-row .nm { font-size: 18px; font-weight: 800; color: var(--ink); letter-spacing: -0.01em; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -223,38 +242,40 @@
   .board-head .num { font-size: 13px; color: var(--ink-muted); }
   .board-row .up { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink-2); }
   .board-row .up.none { color: var(--ink-muted); }
+  .board .plate { background: var(--c); color: #0b2332; box-shadow: none; }
   .board-row .lbl { display: none; }
   .roa { display: grid; grid-template-columns: minmax(0, 1fr) 46px; gap: 10px; align-items: center; }
   .roa .track { height: 10px; background: var(--border); }
   .roa .track span { display: block; height: 100%; background: var(--good); }
   .roa b { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
-  .roa.warning .track span { background: var(--warning); }
+  .roa.warning .track span { background: var(--warning-fill); }
   .roa.critical .track span { background: var(--critical); }
   .roa.critical b { color: var(--critical); }
 
   /* ---- Upstream graph ---- */
   .graph-wrap { overflow-x: auto; }
   .graph-wrap svg { display: block; min-width: 680px; }
-  .graph-wrap .edge { fill: none; stroke: var(--ink); stroke-opacity: 0.2; transition: stroke-opacity 150ms ease; }
+  .graph-wrap .edge { fill: none; stroke: var(--c, var(--ink)); stroke-opacity: 0.72; stroke-linecap: round; transition: stroke-opacity 150ms ease; }
   .graph-wrap .node { cursor: pointer; }
   .graph-wrap .node rect { fill: var(--solid); }
-  .graph-wrap .node[data-side="l"] rect { fill: var(--plate); }
+  .graph-wrap .node[data-side="l"] rect { fill: var(--c); }
   .graph-wrap .node text { fill: var(--ink); font-size: 13.5px; font-weight: 700; }
   .graph-wrap .node text.asn { fill: var(--ink-muted); font-size: 12px; font-family: var(--mono); font-weight: 500; }
-  .graph-wrap .node[data-side="l"] text, .graph-wrap .node[data-side="l"] text.asn { fill: var(--plate-ink); }
+  .graph-wrap .node[data-side="l"] text, .graph-wrap .node[data-side="l"] text.asn { fill: #0b2332; }
   .graph-wrap .graph-empty { fill: var(--ink-muted); font-size: 15px; }
   .graph-wrap.focus .edge { stroke-opacity: 0.05; }
-  .graph-wrap.focus .edge.on { stroke: var(--accent); stroke-opacity: 0.9; }
+  .graph-wrap.focus .edge.on { stroke-opacity: 1; }
   .graph-wrap.focus .node { opacity: 0.3; }
   .graph-wrap.focus .node.on { opacity: 1; }
 
   /* ---- Record ---- */
-  .hist-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px; }
+  .hist-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; }
   .mini-stats { display: flex; flex-wrap: wrap; gap: 12px 34px; margin: 4px 0 24px; }
   .mini-stats div { font-size: 13.5px; color: var(--ink-muted); }
   .mini-stats b { display: block; font-size: 26px; font-weight: 800; line-height: 1.15; color: var(--ink); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .rpki-row, .rpki-axis { display: grid; grid-template-columns: 130px minmax(0, 1fr) 190px; gap: 20px; align-items: center; }
+  .rpki-row, .rpki-axis { display: grid; grid-template-columns: 150px minmax(0, 1fr) 190px; gap: 20px; align-items: center; }
   .rpki-row { min-height: 40px; }
+  .rpki-row .nm::before, .drift-row .nm::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: var(--c); }
   .rpki-row .nm { color: var(--ink); font-weight: 700; white-space: nowrap; }
   .rpki-row .est { color: var(--ink); font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .rpki-row .est small { margin-left: 8px; font-weight: 400; font-size: 13px; color: var(--ink-muted); }
@@ -262,39 +283,36 @@
   .rpki-axis { font-size: 13px; color: var(--ink-muted); }
   .rpki-axis div { display: flex; justify-content: space-between; }
   .drift-grid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 56px; }
-  .drift-row { display: grid; grid-template-columns: 124px minmax(0, 1fr) 56px; gap: 12px; align-items: center; height: 28px; font-size: 14px; }
+  .drift-row { display: grid; grid-template-columns: 144px minmax(0, 1fr) 56px; gap: 12px; align-items: center; height: 28px; font-size: 14px; }
   .drift-row .nm { color: var(--ink); white-space: nowrap; }
   .drift-row .n { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
   .drift-row .n.down { color: var(--critical); }
   .drift-row .track { position: relative; height: 10px; }
   .drift-row .track::before { content: ""; position: absolute; left: 50%; top: -9px; bottom: -9px; width: 1px; background: var(--border-hi); }
-  .drift-row .track span { position: absolute; top: 0; bottom: 0; background: var(--announce); }
-  .drift-row .track span.down { background: var(--critical); }
+  .drift-row .track span { position: absolute; top: 0; bottom: 0; background: var(--c); }
 
   /* ---- Validation ---- */
-  .incident-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px 56px; }
-  .incident { border-top: 3px solid var(--good); padding-top: 16px; }
-  .incident.missed { border-top-color: var(--warning); }
+  .incident-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .incident { box-shadow: inset 0 3px 0 var(--c-caught, #7fd6c6); overflow: hidden; }
+  .incident.missed { --c-caught: var(--warning); }
   .incident h3 { font-size: 22px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.2; margin: 4px 0; }
   .incident .meta { font-size: 13.5px; color: var(--ink-muted); margin-bottom: 12px; }
   .incident p { margin: 0 0 14px; }
   .incident .nums { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 14px; color: var(--ink-muted); margin-bottom: 14px; }
   .incident .nums b { color: var(--ink); }
   .incident .path-road { margin: 0 0 16px; flex-wrap: wrap; gap: 6px 0; }
-  .incident .hop.bad { background: var(--critical); color: #2a0703; font-weight: 700; }
+  .incident .hop.bad { background: var(--critical); color: #2a0f1a; font-weight: 700; }
   .incident .note { color: var(--ink-2); padding-left: 14px; border-left: 1px solid var(--warning); font-size: 14px; }
-  .verdict-pill { font-size: 14px; font-weight: 800; color: var(--good); }
+  .verdict-pill { font-size: 14px; font-weight: 800; color: #7fd6c6; }
   .verdict-pill.missed { color: var(--warning); }
-  .sim { background: var(--raised); border-radius: 8px; padding: clamp(20px, 3vw, 36px); }
-  .group.raised .sim { background: var(--page); }
-  .group.raised .sim input { background: var(--raised); }
+    .sim input { background: rgba(0,0,0,0.25) !important; }
   .sim-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
   .sim-form { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; font-size: 17px; font-weight: 700; color: var(--ink); }
   .sim-form input { width: 220px; max-width: 100%; padding: 11px 12px 8px; font-family: var(--mono); font-size: 16px; color: var(--ink); background: var(--page); border: 1px solid var(--border-hi); border-radius: var(--radius); }
-  .sim-form input::placeholder { color: #7d9487; }
+  .sim-form input::placeholder { color: var(--ink-muted); }
   .sim-form input.asn-input { width: 120px; }
   .sim-form button.run { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-size: 16px; font-weight: 800; padding: 11px 20px 8px; }
-  .sim-form button.run:hover { background: #ffb266; }
+  .sim-form button.run:hover { background: var(--accent-hover); }
   .sim-steps { display: grid; margin-top: 22px; }
   .sim-step { position: relative; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 14px; padding-bottom: 20px; animation: slideIn 380ms ease both; }
   .sim-step:not(:last-child)::before { content: ""; position: absolute; left: 14px; top: 28px; bottom: 0; width: 2px; background: var(--border-hi); }
@@ -307,7 +325,7 @@
   .sim-step code { font-family: var(--mono); font-size: 0.85em; }
 
   /* ---- Footer ---- */
-  .foot-bleed { border-top: 1px solid var(--border); background: #08110e; }
+  .foot-bleed { border-top: 1px solid var(--border); background: var(--deep); }
   .site-footer { padding-top: 52px; padding-bottom: 34px; font-size: 14px; color: var(--ink-muted); }
   .foot-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 48px; }
   .site-footer h3 { font-size: 17px; font-weight: 800; }
@@ -331,16 +349,19 @@
     .hero-inner { grid-template-columns: minmax(0, 1fr); }
     .hero-text { padding-right: var(--gutter); padding-bottom: 8px; }
     .map { width: 116%; margin: 0 -8%; }
+    .key { position: static; display: flex; flex-wrap: wrap; gap: 2px 16px; padding: 12px 14px 8px; margin: 10px calc(8% + var(--gutter)) 0; }
+    .tree-read { position: static; max-width: none; margin: 0 8%; padding: 10px var(--gutter) 22px; text-align: left; min-height: 74px; }
     .map .city-label { font-size: 26px; }
     .map .india-label { font-size: 34px; }
     .map .ring-label { font-size: 20px; }
-    .live-grid, .hist-grid, .drift-grid, .incident-grid { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+    .live-grid, .hist-grid, .drift-grid, .incident-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
     .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .stat-tile:nth-child(odd) { border-left: 0; padding-left: 0; }
     .stat-tile:nth-child(n+3) { border-top: 1px solid var(--border); }
     .foot-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; }
   }
   @media (max-width: 640px) {
+    .panel, .table-wrap, .board, .graph-wrap, #driftWrap, .incident, .sim { padding: 16px; }
     .findings { grid-template-columns: minmax(0, 1fr); gap: 34px; padding-top: 48px; padding-bottom: 56px; }
     .group { padding: 52px 0 60px; }
     .section-nav { gap: 22px; }
@@ -378,14 +399,16 @@
       <div class="heard">
         <div class="heard-title" id="heardTitle">Where the updates on this page were heard</div>
         <ol id="heardList"></ol>
-        <p class="map-note">The map is drawn from India outwards, so distance and direction are true. Each line runs to the city of the RIPE collector that logged an update, not along the cable it took.</p>
+        <p class="map-note">Every branch is a recorded route. A limb is the network that announced the space, usually an Indian ISP. A bough is the first network to carry its route, and a twig ends at the city whose RIPE collector heard it. Cities sit at their true distance and direction from India; the forks are networks, not places.</p>
       </div>
     </div>
     <div class="map">
       <div id="routeMap"></div>
+      <ul class="key" id="mapKey" aria-label="Network colours"></ul>
+      <p class="tree-read" id="treeRead" aria-live="off"></p>
     </div>
   </div>
-  <div class="stat-grid" id="statGrid" aria-live="polite" aria-atomic="false"></div>
+  <div class="stat-ground"><div class="stat-grid" id="statGrid" aria-live="polite" aria-atomic="false"></div></div>
 </header>
 
 <nav class="section-nav" id="sectionNav" aria-label="Sections">
@@ -396,12 +419,12 @@
   <a href="#g-validation">Validation</a>
 </nav>
 
-<section class="findings" id="findings" aria-label="Key findings">
+<div class="findings-ground"><section class="findings" id="findings" aria-label="Key findings">
   <div class="finding" id="fRpki"></div>
   <div class="finding" id="fReplay"></div>
   <div class="finding" id="fBaseline"></div>
   <div class="finding" id="fCaptured"></div>
-</section>
+</section></div>
 
 <div class="group" id="g-live"><div class="wrap">
   <div class="group-title" role="heading" aria-level="2">On the wire now</div>
@@ -480,7 +503,7 @@
       <div id="histChart"></div>
       <div class="legend">
         <span><i style="background:var(--critical)"></i>critical</span>
-        <span><i style="background:var(--warning)"></i>warning</span>
+        <span><i style="background:var(--warning-fill)"></i>warning</span>
         <span><i style="background:var(--good)"></i>info (authorised)</span>
       </div>
     </div>
@@ -573,6 +596,7 @@
         <li><a href="https://www.rfc-editor.org/rfc/rfc4271" target="_blank" rel="noopener">RFC 4271</a>: BGP-4</li>
         <li><a href="https://www.rfc-editor.org/rfc/rfc6480" target="_blank" rel="noopener">RFC 6480</a>: RPKI infrastructure</li>
         <li><a href="https://www.rfc-editor.org/rfc/rfc6811" target="_blank" rel="noopener">RFC 6811</a>: BGP prefix origin validation</li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc6996" target="_blank" rel="noopener">RFC 6996</a>: private AS numbers</li>
         <li><a href="https://www.rfc-editor.org/rfc/rfc7908" target="_blank" rel="noopener">RFC 7908</a>: route-leak problem definition</li>
         <li><a href="https://www.ripe.net/publications/news/industry-developments/youtube-hijacking-a-ripe-ncc-ris-case-study" target="_blank" rel="noopener">YouTube hijacking: a RIPE NCC RIS case study</a> (2008)</li>
       </ul>
@@ -617,6 +641,15 @@ function esc(s) {
 }
 
 
+// One colour per network, kept through every chart: bright tones at a similar
+// lightness, so they read as one set on the ocean ground. The two Airtel
+// networks share a family; none is the red or yellow used for problems.
+const ISP_COLOURS = {
+  24560: '#f2719f', 9498: '#f9b4cb', 55836: '#74b4ff', 9829: '#ff9f4a', 24309: '#8fe3ee',
+  55410: '#b795f5', 4755: '#4fd1a5', 9583: '#bfd861', 24186: '#d3a27c',
+};
+const ispVar = asn => `--isp:${ISP_COLOURS[asn] || '#7d8097'}`;
+
 const SHORT_NAMES = {
   24560: 'Airtel', 9498: 'Airtel (AS9498)', 55836: 'Jio', 9829: 'BSNL', 24309: 'ACT Fibernet',
   55410: 'Vodafone Idea', 4755: 'Tata Comm.', 9583: 'Sify', 24186: 'RailTel',
@@ -633,6 +666,7 @@ function shortHolder(asn, holder) {
   // 'NetIX NetIX Communications JSC' -> 'NetIX Communications JSC'
   const w2 = s.split(' ');
   if (w2.length > 1 && w2[0].toLowerCase() === w2[1].toLowerCase()) s = w2.slice(1).join(' ');
+  s = s.replace(/[A-Z]{5,}/g, w => w[0] + w.slice(1).toLowerCase());  // 'TATA COMMUNICATIONS' shouts
   return s.length > 28 ? s.slice(0, 27) + '…' : s;
 }
 
@@ -853,9 +887,9 @@ async function loadAsns(saved) {
     const top = _live?.upstreams.filter(e => e.asn === a.asn).sort((x, y) => y.seen_count - x.seen_count)[0];
     return `
     <div class="board-row">
-      <span><span class="plate">AS${a.asn}</span></span>
+      <span><span class="plate" style="${ispVar(a.asn)}">AS${a.asn}</span></span>
       <span class="nm" title="${esc(a.name)}">${esc(BOARD_NAMES[a.asn] || a.name)}</span>
-      <span class="spark">${renderBars(series, 30, true)}</span>
+      <span class="spark" style="${ispVar(a.asn)}; --announce:var(--c)">${renderBars(series, 30, true)}</span>
       <span class="num">${compactNumber(a.baseline_prefix_count)}<span class="lbl"> prefixes</span></span>
       <span class="num">${compactNumber(hourTotal)}<span class="lbl"> updates in the last hour</span></span>
       ${top ? `<span class="up" title="AS${top.upstream_asn}"><span class="lbl">Top upstream: </span>${esc(shortHolder(top.upstream_asn, top.upstream_name))}</span>`
@@ -998,6 +1032,11 @@ async function fetchDoc(path) {
 
 const plural = (n, one, many = one + 's') => n === 1 ? one : many;
 
+// 64512-65534 and 4200000000-4294967294 are reserved for use inside a network
+// (RFC 6996). Seen as an origin, they mean an ISP passed on a customer's
+// internal number instead of stripping it: a leak, not someone's identity.
+const isPrivateAs = n => (n >= 64512 && n <= 65534) || (n >= 4200000000 && n <= 4294967294);
+
 function shortAsn(asn, org) {
   return SHORT_NAMES[asn] || shortHolder(asn, org);
 }
@@ -1047,7 +1086,7 @@ async function loadDrift() {
   renderIfChanged('drift', d, wrap, `<div class="drift-grid">
     <div>${renderSparkline(d.total_history)}</div>
     <div>${rows.map(r => `
-      <div class="drift-row" title="${compactNumber(r.before)} to ${compactNumber(r.after)} prefixes">
+      <div class="drift-row" style="${ispVar(r.asn)}" title="${compactNumber(r.before)} to ${compactNumber(r.after)} prefixes">
         <span class="nm">${esc(SHORT_NAMES[r.asn] || `AS${r.asn}`)}</span>
         <span class="track"><span class="${r.delta < 0 ? 'down' : ''}" style="${r.delta < 0 ? 'right' : 'left'}:50%; width:${(Math.abs(r.delta) / big * 50).toFixed(1)}%"></span></span>
         <span class="n ${r.delta < 0 ? 'down' : ''}">${r.delta > 0 ? '+' : ''}${r.delta}</span>
@@ -1057,7 +1096,7 @@ async function loadDrift() {
 
 // ---- Captured history (CI runs the monitor up to 8x a day; docs/history/) -
 
-const SEV_COLOUR = { critical: 'var(--critical)', warning: 'var(--warning)', info: 'var(--good)' };
+const SEV_COLOUR = { critical: 'var(--critical)', warning: 'var(--warning-fill)', info: 'var(--good)' };
 
 function renderDailyFlags(days) {
   const shown = days.slice(-60);
@@ -1117,7 +1156,7 @@ function renderHistory(days, flags) {
   })).sort((x, y) => y.rate - x.rate);
   const maxR = Math.max(1, rows[0]?.rate || 1);
   document.getElementById('churnBars').innerHTML = rows.map(r => `
-    <div class="share-row" title="${compactNumber(totals[r.asn] || 0)} updates over ${hours.toFixed(1)} h, ${compactNumber(latest[r.asn] || 0)} baseline prefixes">
+    <div class="share-row" style="${ispVar(r.asn)}" title="${compactNumber(totals[r.asn] || 0)} updates over ${hours.toFixed(1)} h, ${compactNumber(latest[r.asn] || 0)} baseline prefixes">
       <span class="nm">${SHORT_NAMES[r.asn]}</span>
       <span class="bar"><span style="width:${(r.rate / maxR * 100).toFixed(1)}%"></span></span>
       <span class="n">${r.rate >= 10 ? compactNumber(Math.round(r.rate)) : r.rate.toFixed(1)}</span>
@@ -1152,16 +1191,18 @@ function renderDelegations(flags, days) {
     }
     const rows = Object.values(groups).sort((a, b) => b.invalid - a.invalid || b.none - a.none || b.prefixes - a.prefixes);
     const shown = _showAllDeleg ? rows : rows.slice(0, DELEG_COLLAPSED);
-    const validPct = Math.round(origin.filter(e => e.rpki_status === 'valid').length / origin.length * 100);
+    const named = origin.filter(e => !isPrivateAs(e.observed_asn));
+    const validPct = Math.round(named.filter(e => e.rpki_status === 'valid').length / Math.max(1, named.length) * 100);
     const owners = new Set(rows.map(r => r.owner)).size;
-    const nets = new Set(rows.map(r => r.asn)).size;  // one network can announce inside several ISPs
+    const nets = new Set(rows.filter(r => !isPrivateAs(r.asn)).map(r => r.asn)).size;
+    const leaked = origin.filter(e => isPrivateAs(e.observed_asn)).length;  // one network can announce inside several ISPs
     wrap.innerHTML = `
       <table>
         <thead><tr><th>Space owned by</th><th>Announced by</th><th class="num">Prefixes</th><th>RPKI verdict</th><th class="num">Captures seen in</th><th>Last seen</th></tr></thead>
         <tbody>${shown.map(r => `
           <tr>
             <td>${esc(SHORT_NAMES[r.owner] || `AS${r.owner}`)}</td>
-            <td>${r.org ? esc(shortOrg(r.org)) : `AS${r.asn}`}<div class="asn-org">AS${r.asn}</div></td>
+            <td>${r.org ? esc(shortOrg(r.org)) : isPrivateAs(r.asn) ? 'Private AS number, leaked' : 'Name not on record'}<div class="asn-org">AS${r.asn}</div></td>
             <td class="num">${r.prefixes}</td>
             <td><span class="rpki-mix">${r.valid ? `<span class="v">${r.valid} valid</span>` : ''}${r.none ? `<span class="u">${r.none} no ROA</span>` : ''}${r.invalid ? `<span class="x">${r.invalid} invalid</span>` : ''}</span></td>
             <td class="num">${r.runs}</td>
@@ -1169,7 +1210,7 @@ function renderDelegations(flags, days) {
           </tr>`).join('')}
         </tbody>
       </table>
-      <div class="table-caption"><b>${nets}</b> ${plural(nets, 'network')} announced <b>${origin.length}</b> ${plural(origin.length, 'prefix', 'prefixes')} inside the space of <b>${owners}</b> tracked ${plural(owners, 'ISP')}. <b>${validPct}%</b> of those prefixes are authorised by the ISP's own ROA: mostly business customers announcing a block their ISP assigned to them, which is normal. "No ROA" rows can't be confirmed either way; "invalid" rows are the ones to look at.</div>`;
+      <div class="table-caption"><b>${nets}</b> ${plural(nets, 'network')} announced <b>${origin.length - leaked}</b> ${plural(origin.length - leaked, 'prefix', 'prefixes')} inside the space of <b>${owners}</b> tracked ${plural(owners, 'ISP')}. <b>${validPct}%</b> of those prefixes are authorised by the ISP's own ROA: mostly business customers announcing a block their ISP assigned to them, which is normal. "No ROA" rows can't be confirmed either way; "invalid" rows are the ones to look at.${leaked ? ` <b>${leaked}</b> more came from private AS numbers, which are meant to stay inside a network: most likely the ISP passed on a customer's internal number, a configuration slip rather than a hijack.` : ''}</div>`;
     const toggle = document.getElementById('delegToggle');
     toggle.style.display = rows.length > DELEG_COLLAPSED ? '' : 'none';
     toggle.textContent = _showAllDeleg ? 'Show fewer' : `Show all ${rows.length}`;
@@ -1224,14 +1265,14 @@ function renderRpkiHistory(hist) {
     // Weekly samples as a rug of thin ticks: unlike dots, they survive the
     // strip being stretched to a fixed height at any width.
     const dots = r.weeks.map(v => `<rect x="${(v * W - 1).toFixed(1)}" y="6" width="2" height="${H - 12}" style="fill:var(--ink-muted)"/>`).join('');
-    return `<div class="rpki-row" title="${r.k} of ${r.n} sampled prefixes have a ROA">
+    return `<div class="rpki-row" style="${ispVar(r.asn)}" title="${r.k} of ${r.n} sampled prefixes have a ROA">
       <span class="nm">${SHORT_NAMES[r.asn] || `AS${r.asn}`}</span>
       <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" role="img" style="display:block"
            aria-label="${SHORT_NAMES[r.asn]}: ${(r.p * 100).toFixed(1)}% with a ROA, 95% CI ${(r.ci[0] * 100).toFixed(1)} to ${(r.ci[1] * 100).toFixed(1)}%">
         <rect x="0" y="${H / 2 - 0.5}" width="${W}" height="1" style="fill:var(--border)"/>
         <rect x="${x(r.ci[0])}" y="2" width="${Math.max(2, (r.ci[1] - r.ci[0]) * W).toFixed(1)}" height="${H - 4}" style="fill:var(--border-hi)"/>
         ${dots}
-        <rect x="${(r.p * W - 2).toFixed(1)}" y="0" width="4" height="${H}" style="fill:var(--ink)"/>
+        <rect x="${(r.p * W - 2).toFixed(1)}" y="0" width="4" height="${H}" style="fill:var(--c)"/>
       </svg>
       <span class="est ${r.p < 0.7 ? 'low' : ''}">${(r.p * 100).toFixed(1)}%<small>${(r.ci[0] * 100).toFixed(0)} to ${(r.ci[1] * 100).toFixed(0)}%, n=${r.n}</small></span>
     </div>`;
@@ -1306,12 +1347,13 @@ function renderFindings(days, flags, rpki, replay) {
   }
   const entries = (flags?.entries || []).filter(e => e.type !== 'possible_route_leak');
   if (days?.length && entries.length) {
-    const origins = new Set(entries.map(e => e.observed_asn)).size;
+    const origins = new Set(entries.filter(e => !isPrivateAs(e.observed_asn)).map(e => e.observed_asn)).size;
+    const leaked = entries.filter(e => e.severity === 'critical' && isPrivateAs(e.observed_asn)).length;
     const valid = Math.round(entries.filter(e => e.rpki_status === 'valid').length / entries.length * 100);
     const crit = entries.filter(e => e.severity === 'critical').length;
     const hours = days.reduce((s, d) => s + d.minutes, 0) / 60;
     finding('fCaptured', origins, `networks seen announcing inside tracked ISPs' space`,
-      `${valid}% of their prefixes are ROA-authorised, ${crit} critical, over ${hours.toFixed(1)} hours of captured traffic.`, crit > 0);
+      `Over ${hours.toFixed(1)} hours of captured traffic. ${crit} of ${entries.length} flagged prefixes were rejected by RPKI${leaked ? `, ${leaked} of them from private AS numbers that should never leave an ISP` : ''}.`, crit > leaked);
   } else {
     finding('fCaptured', '<small style="margin:0">pending</small>', 'networks seen announcing inside tracked ISPs\' space',
       'The capture job runs several times a day; this fills in from its first run.');
@@ -1336,6 +1378,7 @@ async function loadAnalysis() {
     fetchDoc('history/monitor-daily.json'), fetchDoc('history/flags.json'),
     fetchDoc('history/rpki-coverage.json'), fetchDoc('validation/replay.json'),
   ]);
+  for (const e of flags?.entries || []) if (e.observed_org) _asNames[e.observed_asn] ??= e.observed_org;
   renderFindings(days, flags, rpki, replay);
   renderHistory(days, flags);
   renderDelegations(flags, days);
@@ -1363,7 +1406,7 @@ function feedRowHtml(u) {
     }).join('')}</div>`;
   }
   return `
-    <div class="feed-row ${u.kind}">
+    <div class="feed-row ${u.kind}" style="${ispVar(u.asn)}">
       <span class="t">${clockTime(u.timestamp)}</span>
       <div>
         <div class="line1"><b>${esc(u.prefix)}</b>${more}, ${esc(SHORT_NAMES[u.asn] || `AS${u.asn}`)}${u.kind === 'withdraw' ? ', withdrawn' : ''}${where}</div>
@@ -1372,45 +1415,217 @@ function feedRowHtml(u) {
     </div>`;
 }
 
+const _calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 // ---- The world from India (geometry in route-map.js) ----------------------
-// Centred on India in an equidistant projection, so every route out is a
-// straight line. Only the collector's city is known, never the physical path.
+// Centred on India in an equidistant projection: distance and direction from
+// India are true for every city on it.
 const collectorOf = u => ROUTE_MAP.collectors[(u.collector || '').replace('.ripe.net', '')];
 const CITIES = {};  // several collectors share a city: draw each city once
 for (const c of Object.values(ROUTE_MAP.collectors)) CITIES[c.city] ??= { ...c, n: 0 };
 
 (function drawMap() {
-  const spokes = Object.values(CITIES).map(c => `<line class="spoke" data-city="${c.city}" x1="500" y1="500" x2="${c.x}" y2="${c.y}"/>`).join('');
   const dots = Object.values(CITIES).map(c => `<circle class="city" data-city="${c.city}" cx="${c.x}" cy="${c.y}" r="3.5"><title>${c.city}, ${compactNumber(c.km)} km from India</title></circle>`).join('');
-  document.getElementById('routeMap').innerHTML = `<svg viewBox="0 10 1000 910" role="img" aria-label="Map of the world centred on India, with lines to the cities whose route collectors logged the latest updates">
+  document.getElementById('routeMap').innerHTML = `<svg viewBox="0 10 930 910" role="img" aria-label="Map of the world centred on India. The latest routes are drawn as a tree that forks at each network and ends in the cities whose collectors heard them">
     <clipPath id="disc"><circle cx="500" cy="500" r="486"/></clipPath>
     <circle class="sea" cx="500" cy="500" r="486"/>
     <g clip-path="url(#disc)"><path class="land" d="${ROUTE_MAP.land}"/></g>
     ${ROUTE_MAP.rings.map(r => `<circle class="ring" cx="500" cy="500" r="${r.r}"/><text class="ring-label" x="${(500 + r.r * 0.94).toFixed(0)}" y="${(500 + r.r * 0.342).toFixed(0)}">${compactNumber(r.km)} km</text>`).join('')}
-    <g>${spokes}</g><g id="mapPulses"></g><g>${dots}</g><g id="mapLabels"></g>
-    <circle class="india" cx="500" cy="500" r="9"/><text class="india-label" x="516" y="492">India</text>
+    <g id="tree"></g><g id="mapPulses"></g><g>${dots}</g><g id="mapLabels"></g>
+    <circle class="india" cx="500" cy="500" r="10"/><text class="india-label" x="520" y="492">India</text>
   </svg>`;
 })();
 
-// Re-weights the lines and the city list from everything heard this visit.
+// ---- The routing tree ---------------------------------------------------------
+// BGP spreads a route as a tree: it starts at the network that owns the space
+// and forks at every network that passes it on. Drawn here as three levels:
+// the network announcing the space, usually an Indian ISP (limb), the first network to carry its route (bough) and the
+// city where a collector heard it (twig). Networks in between are counted in
+// the read-out, not drawn. Only the cities are places: limbs and boughs are
+// fanned out so they can be told apart, pointing roughly where they lead.
+const TREE_KEEP = 400;
+let _treeUpdates = [];
+let _tree = null;
+let _asNames = {};
+
+const treeChain = u => { const up = [...u.as_path].reverse().map(String); return up.slice(0, 2); };
+
+// Push angles apart until neighbours are at least `gap` radians from each other.
+function spread(nodes, gap) {
+  if (nodes.length < 2) return;
+  nodes.sort((a, b) => a.ang - b.ang);
+  // Start the sweep after the widest empty stretch, so nothing wraps round.
+  let cut = 0, widest = -1;
+  nodes.forEach((n, k) => {
+    const next = nodes[(k + 1) % nodes.length].ang + (k + 1 === nodes.length ? Math.PI * 2 : 0);
+    if (next - n.ang > widest) { widest = next - n.ang; cut = (k + 1) % nodes.length; }
+  });
+  const row = [...nodes.slice(cut), ...nodes.slice(0, cut).map(n => { n.ang += Math.PI * 2; return n; })];
+  gap = Math.min(gap, Math.PI * 1.7 / row.length);
+  for (let pass = 0; pass < 60; pass++) {
+    for (let k = 1; k < row.length; k++) {
+      const short = gap - (row[k].ang - row[k - 1].ang);
+      if (short > 0) { row[k].ang += short / 2; row[k - 1].ang -= short / 2; }
+    }
+  }
+}
+
+function buildTree(updates) {
+  const root = { id: '', kids: new Map(), n: 0, x: 500, y: 500, depth: 0 };
+  for (const u of updates) {
+    const c = collectorOf(u);
+    if (!c || !u.as_path?.length) continue;
+    root.n += 1;
+    let node = root;
+    for (const key of treeChain(u)) {
+      const id = `${node.id}/${key}`;
+      if (!node.kids.has(id)) node.kids.set(id, { id, asn: key, parent: node, kids: new Map(), n: 0, depth: node.depth + 1, owner: node.owner ?? (SHORT_NAMES[key] ? +key : u.asn) });
+      node = node.kids.get(id);
+      node.n += 1;
+    }
+    const id = `${node.id}/city:${c.city}`;
+    if (!node.kids.has(id)) node.kids.set(id, { id, city: c, parent: node, kids: new Map(), n: 0, depth: 3, x: c.x, y: c.y, paths: new Map(), owner: node.owner });
+    const leaf = node.kids.get(id);
+    leaf.n += 1;
+    const path = [...u.as_path].reverse().map(String).join(' ');
+    leaf.paths.set(path, (leaf.paths.get(path) || 0) + 1);
+  }
+  const ends = node => node.city ? [node] : [...node.kids.values()].flatMap(ends);
+  const limbs = [...root.kids.values()], boughs = limbs.flatMap(l => [...l.kids.values()].filter(k => !k.city));
+  for (const n of [...limbs, ...boughs]) {
+    n.ends = ends(n);
+    const cx = n.ends.reduce((t, e) => t + (e.x - 500) * e.n, 0) / n.n, cy = n.ends.reduce((t, e) => t + (e.y - 500) * e.n, 0) / n.n;
+    n.ang = Math.atan2(cy, cx);
+    n.reach = n.ends.reduce((t, e) => t + Math.hypot(e.x - 500, e.y - 500) * e.n, 0) / n.n;
+  }
+  spread(limbs, 0.34);
+  // A bough starts out leaning with its limb, then all boughs share the fan.
+  for (const l of limbs) for (const b of l.kids.values()) if (!b.city) {
+    const turn = Math.atan2(Math.sin(b.ang - l.ang), Math.cos(b.ang - l.ang));
+    b.ang = l.ang + turn * 0.5;
+  }
+  spread(boughs, 0.115);
+  const put = (n, r) => { n.x = 500 + Math.cos(n.ang) * r; n.y = 500 + Math.sin(n.ang) * r; };
+  for (const l of limbs) put(l, 46);
+  boughs.forEach((b, k) => put(b, Math.max(84, Math.min(b.reach * 0.56, 150)) + (k % 2) * 13));
+  return root;
+}
+
+// A branch leaves its parent in the direction the parent was already heading.
+function branchPath(node) {
+  const a = node.parent, b = node, g = a.parent;
+  const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+  let dx = g ? a.x - g.x : b.x - a.x, dy = g ? a.y - g.y : b.y - a.y;
+  const dl = Math.hypot(dx, dy) || 1;
+  dx /= dl; dy /= dl;
+  const ox = b.x - 500, oy = b.y - 500, ol = Math.hypot(ox, oy) || 1;
+  const k = len * 0.42;
+  return { from: `${a.x.toFixed(1)},${a.y.toFixed(1)}`,
+    curve: `C${(a.x + dx * k).toFixed(1)},${(a.y + dy * k).toFixed(1)} ${(b.x - ox / ol * k).toFixed(1)},${(b.y - oy / ol * k).toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)}` };
+}
+
+const lineage = node => { const out = []; for (let n = node; n?.parent; n = n.parent) out.unshift(n); return out; };
+const netName = asn => SHORT_NAMES[asn] || (isPrivateAs(+asn) && `private AS${asn}`) || (_asNames[asn] ? shortHolder(asn, _asNames[asn]) : `AS${asn}`);
+
+let _treeNodes = {};
+let _treeGrown = false;
+function renderTree() {
+  for (const e of _live?.upstreams || []) if (e.upstream_name) _asNames[e.upstream_asn] = e.upstream_name;
+  _tree = buildTree(_treeUpdates);
+  _treeNodes = {};
+  const edges = [];
+  const walk = node => { for (const k of node.kids.values()) { edges.push(k); _treeNodes[k.id] = k; walk(k); } };
+  walk(_tree);
+  const layer = document.getElementById('tree');
+  const drawn = edges.map(n => {
+    const b = branchPath(n), d = `M${b.from}${b.curve}`;
+    const share = Math.sqrt(n.n / Math.max(1, _tree.n));
+    const w = n.city ? 1.5 + 4 * share : n.depth === 1 ? 3 + 15 * share : 2 + 9 * share;
+    return { n, d, w };
+  }).sort((x, y) => y.n.depth - x.n.depth);  // twigs first, trunk on top
+  const grow = !_treeGrown && !_calm && edges.length > 0;
+  layer.innerHTML = (grow ? '' : drawn.map(({ d, w }) => `<path class="casing" d="${d}" style="stroke-width:${(w + 2).toFixed(1)}px"/>`).join(''))
+    + drawn.map(({ n, d, w }) =>
+    `<path class="branch${n.city ? ' twig' : ''}${grow ? ' grow' : ''}" data-id="${esc(n.id)}" d="${d}" pathLength="1" style="stroke-width:${w.toFixed(1)}px; --d:${n.depth}; ${ispVar(n.owner)}"/>`).join('')
+    + drawn.filter(({ n }) => !n.city).map(({ n, w }) => `<circle class="fork" style="${ispVar(n.owner)}" cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${(w / 2 + 1.6).toFixed(1)}"/>`).join('')
+    + drawn.map(({ n, d }) => `<path class="branch-hit" data-id="${esc(n.id)}" d="${d}"/>`).join('');
+  if (edges.length) _treeGrown = true;
+  if (_treePick && _treeNodes[_treePick]) pickBranch(_treePick); else readRoute(null);
+}
+
+let _treePick = null;
+function readRoute(node) {
+  const el = document.getElementById('treeRead');
+  if (!node) {
+    const routes = Object.values(_treeNodes).reduce((t, n) => t + (n.paths?.size || 0), 0);
+    el.innerHTML = routes ? `<b>${routes}</b> different routes out of India. Point at or tap one to read it.` : 'Waiting for the first route.';
+    return;
+  }
+  let steps;
+  if (node.city) {
+    const [path] = [...node.paths].sort((a, b) => b[1] - a[1])[0];
+    steps = path.split(' ').map(a => esc(netName(a)));
+    steps.push(`heard in ${esc(node.city.city)}`);
+  } else {
+    const cities = [...new Set(node.ends.map(e => e.city.city))];
+    steps = lineage(node).map(n => esc(netName(n.asn)));
+    steps.push(cities.length === 1 ? `on to ${esc(cities[0])}` : `on to ${cities.length} cities`);
+  }
+  el.innerHTML = `<b>${steps.join('</b> <i></i> <b>')}</b>`;
+}
+function pickBranch(id) {
+  _treePick = id;
+  const layer = document.getElementById('tree'), node = id && _treeNodes[id];
+  layer.classList.toggle('picked', Boolean(node));
+  layer.querySelectorAll('.branch.on').forEach(e => e.classList.remove('on'));
+  if (node) {
+    const up = new Set(lineage(node).map(n => n.id));
+    layer.querySelectorAll('.branch').forEach(e => {
+      if (up.has(e.dataset.id) || e.dataset.id.startsWith(`${id}/`)) e.classList.add('on');
+    });
+  }
+  readRoute(node || null);
+}
+document.getElementById('routeMap').addEventListener('pointerover', ev => pickBranch(ev.target.closest('.branch-hit')?.dataset.id || null));
+document.getElementById('routeMap').addEventListener('pointerleave', () => pickBranch(null));
+
+document.getElementById('mapKey').innerHTML = [24560, 9498, 55836, 9829, 4755, 55410, 9583, 24309, 24186]
+  .map(a => `<li style="${ispVar(a)}" data-asn="${a}"><i></i>${SHORT_NAMES[a]}</li>`).join('');
+// Pointing at a name in the key lights up that network's part of the tree.
+document.getElementById('mapKey').addEventListener('pointerover', ev => {
+  const asn = +ev.target.closest('li')?.dataset.asn;
+  if (!asn) return;
+  pickBranch(null);
+  const layer = document.getElementById('tree'), mine = Object.values(_treeNodes).filter(n => n.owner === asn);
+  layer.classList.add('picked');
+  const ids = new Set(mine.map(n => n.id));
+  layer.querySelectorAll('.branch').forEach(e => e.classList.toggle('on', ids.has(e.dataset.id)));
+  const routes = mine.reduce((t, n) => t + (n.paths?.size || 0), 0), cities = new Set(mine.filter(n => n.city).map(n => n.city.city)).size;
+  document.getElementById('treeRead').innerHTML = `<b>${esc(SHORT_NAMES[asn])}</b>: ${routes ? `${routes} ${plural(routes, 'route')} to ${cities} ${plural(cities, 'city', 'cities')}` : 'no routes heard on this page yet'}`;
+});
+document.getElementById('mapKey').addEventListener('pointerleave', () => pickBranch(null));
+
+// City names and the ranked list.
 function renderHeard() {
+  renderTree();
   const ranked = Object.values(CITIES).filter(c => c.n).sort((a, b) => b.n - a.n);
   const max = Math.max(1, ranked[0]?.n ?? 1);
   const svg = document.getElementById('routeMap');
-  for (const c of ranked) {
-    const line = svg.querySelector(`.spoke[data-city="${c.city}"]`);
-    line.classList.add('on');
-    line.style.strokeWidth = (1.5 + 6 * Math.sqrt(c.n / max)).toFixed(1);
-    svg.querySelector(`.city[data-city="${c.city}"]`).classList.add('on');
-  }
-  // Busiest cities first; skip a label that would sit on one already placed.
+  for (const c of ranked) svg.querySelector(`.city[data-city="${c.city}"]`).classList.add('on');
+  // Busiest first; skip a label that would sit on one already placed.
   const size = parseFloat(getComputedStyle(svg.querySelector('.india-label')).fontSize) * 0.75;
-  const boxes = [{ x: 505, y: 455, w: 90, h: 60 }];
+  const boxes = [{ x: 490, y: 462, w: 110, h: 50 }];
+  const key = document.getElementById('mapKey').getBoundingClientRect(), m = svg.querySelector('svg').getScreenCTM();
+  if (m) boxes.push({ x: (key.left - m.e) / m.a, y: (key.top - m.f) / m.d, w: key.width / m.a, h: key.height / m.d });
+  const free = b => !boxes.some(o => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h);
   let labels = '';
   for (const c of ranked) {
-    const w = c.city.length * size * 0.56, left = c.x < 400 && c.x - w > 20;
-    const b = { x: left ? c.x - w - 10 : c.x + 10, y: c.y - size * 0.7, w, h: size };
-    if (boxes.some(o => b.x < o.x + o.w && o.x < b.x + b.w && b.y < o.y + o.h && o.y < b.y + b.h)) continue;
+    const w = c.city.length * size * 0.64;
+    const at = left => ({ left, x: left ? c.x - w - 10 : c.x + 10, y: c.y - size * 0.7, w, h: size });
+    const prefer = c.x < 400 && c.x - w > 20;
+    const b = [at(prefer), at(!prefer)].find(free);
+    if (!b) continue;
+    const left = b.left;
     boxes.push(b);
     labels += `<text class="city-label" x="${left ? c.x - 10 : c.x + 10}" y="${(c.y + size * 0.34).toFixed(1)}" text-anchor="${left ? 'end' : 'start'}">${c.city}</text>`;
   }
@@ -1421,24 +1636,39 @@ function renderHeard() {
     `<li><b>${c.city}</b><i style="width:${(c.n / max * 100).toFixed(0)}%"></i><span>${compactNumber(c.km)} km</span></li>`).join('');
 }
 
-const _calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// One dot runs out from India for each update as it lands in the feed.
+// One dot climbs the branch each update took, as it lands in the feed. A
+// withdrawal carries no path, so it follows the last route seen to that city.
 function pulseRoute(u) {
   const c = collectorOf(u);
   if (!c || _calm || document.hidden) return;
+  const known = u.as_path?.length ? u : _treeUpdates.findLast(x => x.asn === u.asn && x.collector === u.collector);
+  const id = known && `/${treeChain(known).join('/')}/city:${c.city}`;
+  const node = id && _treeNodes[id];
+  if (!node) return;
+  const track = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  track.setAttribute('d', 'M500,500' + lineage(node).map(n => branchPath(n).curve).join(''));
+  const len = track.getTotalLength(), steps = 28;
+  const frames = Array.from({ length: steps + 1 }, (_, k) => {
+    const pt = track.getPointAtLength(len * k / steps);
+    return { transform: `translate(${pt.x}px, ${pt.y}px)`, opacity: 1, offset: k / steps * 0.9 };
+  });
+  frames.push({ transform: `translate(${c.x}px, ${c.y}px) scale(2.6)`, opacity: 0, offset: 1 });
   const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
   dot.setAttribute('class', `pulse ${u.kind}`);
+  dot.style.setProperty('--isp', ISP_COLOURS[node.owner] || '#7d8097');
   dot.setAttribute('r', 6);
   document.getElementById('mapPulses').append(dot);
-  dot.animate([
-    { transform: 'translate(500px, 500px)', opacity: 1 },
-    { transform: `translate(${c.x}px, ${c.y}px)`, opacity: 1, offset: 0.9 },
-    { transform: `translate(${c.x}px, ${c.y}px) scale(3)`, opacity: 0 },
-  ], { duration: 700 + c.km * 0.09, easing: 'cubic-bezier(.3,0,.4,1)' }).onfinish = () => dot.remove();
+  dot.animate(frames, { duration: 900 + c.km * 0.1 }).onfinish = () => dot.remove();
 }
 
 function heard(updates) {
-  for (const u of updates) { const c = collectorOf(u); if (c) CITIES[c.city].n += 1; }
+  for (const u of updates) {
+    const c = collectorOf(u);
+    if (!c) continue;
+    CITIES[c.city].n += 1;
+    if (u.as_path?.length) _treeUpdates.push(u);
+  }
+  _treeUpdates = _treeUpdates.slice(-TREE_KEEP);
   renderHeard();
 }
 
@@ -1467,7 +1697,7 @@ function dripFeed() {
 let _feedIsSaved = false;
 async function loadLive(saved) {
   if (saved && _serverUp) return;
-  const live = saved ?? await fetchApi('live', '/api/live');
+  const live = saved ?? await fetchApi('live', '/api/live?feed_limit=150');
   if (!live) return;
   if (!saved && _feedIsSaved && !live.feed.length) return;  // just woken: keep the saved view for now
   _live = live;
@@ -1514,7 +1744,7 @@ async function loadLive(saved) {
   })).sort((x, y) => y.total - x.total);
   const maxT = Math.max(1, totals[0]?.total ?? 1);
   renderIfChanged('share', totals, document.getElementById('shareBars'), totals.map(t => `
-    <div class="share-row">
+    <div class="share-row" style="${ispVar(t.asn)}">
       <span class="nm">${SHORT_NAMES[t.asn]}</span>
       <span class="bar"><span style="width:${(t.total / maxT * 100).toFixed(1)}%"></span></span>
       <span class="n">${compactNumber(t.total)}</span>
@@ -1558,12 +1788,12 @@ function renderGraph(edges) {
     const y1 = yOf(left, e.asn), y2 = yOf(right, e.upstream_asn);
     const x1 = nodeW, x2 = W - nodeW, mx = (x1 + x2) / 2;
     const sw = (1.5 + 14 * Math.sqrt(e.seen_count / maxC)).toFixed(1);
-    return `<path class="edge" data-l="${e.asn}" data-r="${e.upstream_asn}" stroke-width="${sw}"
+    return `<path class="edge" style="${ispVar(e.asn)}" data-l="${e.asn}" data-r="${e.upstream_asn}" stroke-width="${sw}"
               d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}"><title>AS${e.upstream_asn} → AS${e.asn}: seen ${e.seen_count}×</title></path>`;
   }).join('');
   const node = (side, asn, x, label) => {
     const y = yOf(side === 'l' ? left : right, asn);
-    return `<g class="node" data-side="${side}" data-asn="${asn}" transform="translate(${x},${y - 18})">
+    return `<g class="node" style="${side === 'l' ? ispVar(asn) : ''}" data-side="${side}" data-asn="${asn}" transform="translate(${x},${y - 18})">
       <rect width="${nodeW}" height="36" rx="4"/>
       <text x="14" y="24">${esc(label)}</text>
       <text class="asn" x="${nodeW - 10}" y="24" text-anchor="end">AS${asn}</text>
@@ -1572,7 +1802,7 @@ function renderGraph(edges) {
   const html = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Upstream networks of tracked Indian ISPs">
     ${paths}
     ${left.map(a => node('l', a, 0, SHORT_NAMES[a] || `AS${a}`)).join('')}
-    ${right.map(a => node('r', a, W - nodeW, shortHolder(a, names[a]))).join('')}
+    ${right.map(a => node('r', a, W - nodeW, shortHolder(a, names[a]).replace(/^(.{23}).{2,}$/, '$1…'))).join('')}
   </svg>`;
   if (_lastRendered.graph === JSON.stringify(shown)) return;
   _lastRendered.graph = JSON.stringify(shown);

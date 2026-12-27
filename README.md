@@ -228,7 +228,9 @@ India-BGP-Hijack-Monitor/
 │   └── store.py                        # Connection, schema init, bounded writes
 │
 ├── frontend/
-│   ├── index.html                      # The dashboard (deploy-aware API URL)
+│   ├── index.html                      # The dashboard page
+│   ├── styles.css                      # Its styles
+│   ├── dashboard.js                    # Its script (deploy-aware API URL)
 │   └── route-map.js                    # Generated map geometry: land outline, collector cities
 │
 ├── scripts/

@@ -999,10 +999,9 @@ td.path {
 }
 .board-row {
   display: grid;
-  grid-template-columns: 84px minmax(150px, 1.3fr) minmax(120px, 1.2fr) 84px 96px minmax(
-      150px,
-      1.3fr
-    ) minmax(150px, 1fr);
+  grid-template-columns:
+    84px minmax(150px, 1.3fr) minmax(120px, 1.2fr) 84px 96px minmax(150px, 1.3fr)
+    minmax(150px, 1fr);
   gap: 0 22px;
   align-items: center;
   min-height: 62px;

@@ -990,9 +990,6 @@ function renderFindings(days, flags, rpki, replay) {
     const leaked = entries.filter(
       (e) => e.severity === "critical" && isPrivateAs(e.observed_asn),
     ).length;
-    const valid = Math.round(
-      (entries.filter((e) => e.rpki_status === "valid").length / entries.length) * 100,
-    );
     const crit = entries.filter((e) => e.severity === "critical").length;
     const hours = days.reduce((s, d) => s + d.minutes, 0) / 60;
     finding(

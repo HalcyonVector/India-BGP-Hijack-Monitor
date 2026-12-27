@@ -229,8 +229,8 @@ India-BGP-Hijack-Monitor/
 │
 ├── frontend/
 │   ├── index.html                      # The dashboard page
-│   ├── styles.css                      # Its styles
-│   ├── dashboard.js                    # Its script (deploy-aware API URL)
+│   ├── css/                            # Its styles
+│   ├── js/                             # Its scripts, one per panel; api.js holds the API URL
 │   └── route-map.js                    # Generated map geometry: land outline, collector cities
 │
 ├── scripts/

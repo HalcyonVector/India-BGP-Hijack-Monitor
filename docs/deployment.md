@@ -64,7 +64,7 @@
 
 ## Part 2: Point the frontend at your Render URL
 
-1. In `frontend/dashboard.js`, find this line near the top:
+1. In `frontend/js/api.js`, find this line near the top:
    ```js
    const DEPLOYED_API_URL = 'https://REPLACE-WITH-YOUR-RENDER-URL.onrender.com';
    ```
@@ -72,7 +72,7 @@
    (no trailing slash).
 3. Commit and push:
    ```bash
-   git add frontend/dashboard.js
+   git add frontend/js/api.js
    git commit -m "Point deployed frontend at the live Render API"
    git push
    ```

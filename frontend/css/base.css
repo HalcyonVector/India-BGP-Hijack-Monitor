@@ -1,0 +1,498 @@
+/* The map sets the palette. India's routes reach the world under the sea, so
+     the page is the sea: one ocean colour that deepens as you scroll, with no
+     seams between sections. Sand, the colour of land and charts, is for text.
+     The nine networks share one matched set of bright tones, like lit cables,
+     and each keeps its own through every chart. Marigold = live, clickable,
+     headline; signal red = rejected or low; pale yellow = can't be verified. */
+:root {
+  --depth-1: #123f50;
+  --depth-2: #0f3546;
+  --depth-3: #0d2c3c;
+  --depth-4: #0b2332;
+  --depth-5: #091a27;
+  --page: var(--depth-1);
+  --solid: rgba(160, 215, 225, 0.13);
+  --surface: transparent;
+  --surface-2: rgba(160, 215, 225, 0.12);
+  --panel: rgba(140, 205, 220, 0.075);
+  --sea: #0d3040;
+  --land: #23525f;
+  --ring: #2f6375;
+  --dot: #6f9fac;
+  --label-halo: #0d3040;
+  --ink: #fbeed3;
+  --ink-2: #dfe0d2;
+  --ink-muted: #a9c0c2;
+  --border: rgba(170, 215, 225, 0.16);
+  --border-hi: rgba(190, 225, 232, 0.38);
+  --good: #6f9fac;
+  --good-text: #bcd3d5;
+  --warning: #ffe08a;
+  --warning-fill: #ffe08a;
+  --critical: #ff8f80;
+  --accent: #ffbe4d;
+  --accent-ink: #0d2c3c;
+  --accent-hover: #ffd07e;
+  --announce: #fbeed3;
+  --withdraw: #5f8f9d;
+  --plate: #fbeed3;
+  --plate-ink: #0d2c3c;
+  --gutter: clamp(18px, 4.5vw, 64px);
+  --mono: "Overpass Mono", ui-monospace, Consolas, monospace;
+  --radius: 6px;
+}
+[style*="--isp"] {
+  --c: var(--isp);
+}
+.hero {
+  background: var(--depth-1);
+  color: var(--ink-2);
+}
+.findings-ground {
+  background: linear-gradient(var(--depth-1), var(--depth-2));
+}
+#g-live {
+  background: linear-gradient(var(--depth-2), var(--depth-3));
+}
+#g-network {
+  background: linear-gradient(var(--depth-3), var(--depth-4));
+}
+#g-analysis {
+  background: linear-gradient(var(--depth-4), var(--depth-5));
+}
+#g-validation,
+.foot-bleed {
+  background: var(--depth-5) !important;
+}
+.panel,
+.table-wrap,
+.board,
+.graph-wrap,
+#driftWrap,
+.incident,
+.sim {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 22px 24px;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-behavior: smooth;
+  background: var(--page);
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink-2);
+  overflow-x: hidden;
+  font-family: "Overpass", "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border-hi);
+}
+a:hover {
+  text-decoration-color: var(--accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+h1,
+h2,
+h3,
+.group-title {
+  font-weight: 800;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.api-error-banner {
+  padding: 10px var(--gutter);
+  background: var(--warning-fill);
+  color: #0b2332;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* An AS number as a milestone plate */
+.plate {
+  display: inline-block;
+  padding: 5px 7px 2px;
+  border-radius: 4px;
+  background: var(--plate);
+  color: var(--plate-ink);
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 1.15;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    inset 0 0 0 2px var(--plate),
+    inset 0 0 0 3px var(--plate-ink);
+}
+
+/* ---- Hero: the world from India ---- */
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+.hero-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr);
+  max-width: 1480px;
+  margin: 0 auto;
+}
+.hero-text {
+  position: relative;
+  z-index: 2;
+  padding: clamp(28px, 5vh, 56px) 0 34px var(--gutter);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+h1 {
+  margin: 22px 0 16px;
+  font-size: clamp(42px, 5.6vw, 84px);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+.hero-lede {
+  margin: 0;
+  max-width: 46ch;
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.hero-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-height: 58px;
+}
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.live-badge::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  flex: none;
+}
+.live-badge.live {
+  color: var(--accent);
+}
+.live-badge.live::before {
+  background: var(--accent);
+  animation: pulse 1.8s ease-out infinite;
+}
+@keyframes pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+.stale-note {
+  font-size: 13px;
+  color: var(--ink-muted);
+  max-width: 44ch;
+  line-height: 1.4;
+}
+.heard {
+  margin-top: 30px;
+  max-width: 460px;
+}
+.heard-title {
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin-bottom: 8px;
+}
+.heard ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-height: 132px;
+}
+.heard li {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr) 84px;
+  gap: 12px;
+  align-items: center;
+  height: 26px;
+  font-size: 14px;
+}
+.heard li b {
+  color: var(--ink);
+  font-weight: 700;
+}
+.heard li i {
+  height: 8px;
+  background: var(--ink);
+  border-radius: 1px;
+  min-width: 2px;
+  transition: width 500ms ease;
+}
+.heard li span {
+  text-align: right;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.map {
+  position: relative;
+  min-width: 0;
+  align-self: end;
+}
+.map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.map .sea {
+  fill: var(--sea);
+}
+.map .land {
+  fill: var(--land);
+}
+.map .city.on {
+  fill: var(--ink);
+  stroke: var(--sea);
+  stroke-width: 2;
+}
+.map .ring {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+}
+.map .ring-label {
+  fill: var(--ink-muted);
+  font-size: 13px;
+  text-anchor: middle;
+}
+.branch {
+  fill: none;
+  stroke: var(--c, var(--ink));
+  stroke-linecap: round;
+  transition: stroke-opacity 160ms ease;
+}
+.branch-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 14px;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.branch.twig {
+  stroke-opacity: 0.85;
+}
+.fork {
+  fill: var(--c, var(--ink));
+}
+#tree.picked .branch {
+  stroke-opacity: 0.12;
+}
+#tree.picked .fork {
+  opacity: 0;
+}
+#tree.picked .branch.on {
+  stroke-opacity: 1;
+}
+.branch.grow {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: grow 620ms ease-out forwards;
+  animation-delay: calc((var(--d) - 1) * 420ms);
+}
+@keyframes grow {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.key {
+  position: absolute;
+  right: var(--gutter);
+  top: 17%;
+  margin: 0;
+  padding: 12px 16px 8px;
+  list-style: none;
+  font-size: 14px;
+  color: var(--ink);
+  background: #0b2332e0;
+  border-radius: 8px;
+}
+.key li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 2px 0;
+  cursor: default;
+  white-space: nowrap;
+}
+.key i {
+  width: 20px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--c);
+}
+.tree-read {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 18px;
+  margin: 0;
+  max-width: 72%;
+  padding: 8px 12px 6px;
+  background: var(--page);
+  color: var(--ink-2);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: right;
+  border-radius: 4px;
+}
+.tree-read b {
+  color: var(--ink);
+}
+.tree-read i {
+  display: inline-block;
+  width: 7px;
+  height: 10px;
+  margin: 0 4px;
+  background: var(--ink-muted);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+.map .city {
+  fill: var(--dot);
+}
+.map .city.on {
+  fill: var(--ink);
+}
+.map .city-label {
+  fill: var(--ink);
+  font-size: 17px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--sea);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.map .city-label,
+.map .india-label {
+  fill: var(--ink);
+  stroke: var(--sea);
+  stroke-width: 6px;
+}
+.map .ring-label {
+  paint-order: stroke;
+  stroke: var(--sea);
+  stroke-width: 4px;
+  fill: var(--ink-muted);
+}
+.casing {
+  fill: none;
+  stroke: var(--sea);
+  stroke-linecap: round;
+}
+#tree.picked .casing {
+  stroke-opacity: 0;
+}
+.map .india {
+  fill: var(--ink);
+  stroke: var(--sea);
+  stroke-width: 3;
+}
+.map .india-label {
+  fill: var(--ink);
+  font-size: 23px;
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: var(--label-halo, var(--land));
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.map .pulse {
+  fill: #fffaf0;
+  stroke: var(--c, var(--ink));
+  stroke-width: 4;
+}
+.map .pulse.withdraw {
+  fill: var(--page);
+  stroke: var(--ink-2);
+  stroke-width: 2;
+}
+.map-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--ink-muted);
+  line-height: 1.5;
+}
+
+.stat-ground {
+  border-top: 1px solid var(--border);
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+  min-height: 118px;
+}
+.stat-tile {
+  padding: 20px 20px 18px;
+  border-left: 1px solid var(--border);
+}
+.stat-tile:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+.stat-tile .value {
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.stat-tile .label {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.stat-tile .sub {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.stat-tile .sub .c {
+  color: var(--critical);
+}
+.stat-tile .sub .w {
+  color: var(--warning);
+}
+.stat-tile.critical .value {
+  color: var(--critical);
+}
+.stat-tile .value.flash {
+  animation: flash 700ms ease;
+}
+@keyframes flash {
+  from {
+    color: var(--accent);
+  }
+}

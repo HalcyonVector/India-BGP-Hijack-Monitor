@@ -1,0 +1,357 @@
+/* the AS path as a road: stops joined by a line, ending at the origin's plate */
+.path-road {
+  display: flex;
+  align-items: center;
+  margin-top: 7px;
+  overflow: hidden;
+}
+.hop {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1;
+  padding: 5px 7px 4px;
+  border-radius: 4px;
+  color: var(--ink-2);
+  background: var(--surface-2);
+}
+.hop + .hop {
+  margin-left: 18px;
+  position: relative;
+}
+.hop + .hop::before {
+  content: "";
+  position: absolute;
+  right: 100%;
+  top: 50%;
+  width: 18px;
+  height: 3px;
+  background: var(--c, var(--ink));
+}
+.hop.tracked {
+  color: var(--ink);
+  font-weight: 700;
+}
+.hop.origin {
+  background: var(--c, var(--plate));
+  color: #0b2332;
+  font-weight: 700;
+}
+.feed-empty {
+  color: var(--ink-muted);
+  padding: 40px 0;
+}
+.axis-x {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.share-row {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr) 62px;
+  gap: 12px;
+  align-items: center;
+  height: 28px;
+  font-size: 14px;
+}
+.share-row .nm {
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.share-row .bar {
+  height: 10px;
+}
+.share-row .bar span {
+  display: block;
+  height: 100%;
+  background: var(--c, var(--announce));
+  transition: width 600ms ease;
+}
+.share-row .n {
+  text-align: right;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Tables ---- */
+.table-wrap {
+  overflow-x: auto;
+  padding-top: 10px !important;
+}
+.table-wrap tbody tr:last-child td {
+  border-bottom: 0;
+}
+table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  padding: 13px 18px 11px 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  padding-top: 11px;
+}
+td {
+  font-size: 14.5px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+td.num,
+th.num {
+  text-align: right;
+  padding-right: 48px;
+}
+td:first-child {
+  color: var(--ink);
+}
+tbody tr:hover td {
+  background: var(--surface-2);
+}
+.asn-org {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.px {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+#eventsTable {
+  min-width: 900px;
+}
+.events-toolbar {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.events-note {
+  margin: -12px 0 16px;
+  color: var(--ink-muted);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 700;
+}
+.badge::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.badge.critical {
+  color: var(--critical);
+}
+.badge.warning {
+  color: var(--warning);
+}
+.badge.info {
+  color: var(--good-text);
+}
+td.rpki-invalid {
+  color: var(--critical);
+  font-weight: 700;
+}
+.why-tag.info {
+  color: var(--ink-muted);
+}
+.why-tag.warning {
+  color: var(--warning);
+}
+.why-tag.critical {
+  color: var(--critical);
+}
+.table-caption {
+  padding: 14px 0 0;
+  font-size: 14px;
+  color: var(--ink-muted);
+  max-width: 92ch;
+}
+.table-caption b {
+  color: var(--ink);
+}
+.rpki-mix {
+  display: inline-flex;
+  gap: 12px;
+  white-space: nowrap;
+}
+.rpki-mix .v {
+  color: var(--good-text);
+}
+.rpki-mix .u {
+  color: var(--warning);
+}
+.rpki-mix .x {
+  color: var(--critical);
+  font-weight: 700;
+}
+td.path {
+  font-family: var(--mono);
+  font-size: 13px;
+  white-space: nowrap;
+}
+.more {
+  margin-top: 18px;
+}
+
+/* ---- The nine networks, as a board ---- */
+.board {
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+.board-row:last-child {
+  border-bottom: 0 !important;
+}
+.board-row {
+  display: grid;
+  grid-template-columns:
+    84px minmax(150px, 1.3fr) minmax(120px, 1.2fr) 84px 96px minmax(150px, 1.3fr)
+    minmax(150px, 1fr);
+  gap: 0 22px;
+  align-items: center;
+  min-height: 62px;
+  border-bottom: 1px solid var(--border);
+}
+.board-head {
+  min-height: 40px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.board-row .nm {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.board-row .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.board-head .num {
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.board-row .up {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--ink-2);
+}
+.board-row .up.none {
+  color: var(--ink-muted);
+}
+.board .plate {
+  background: var(--c);
+  color: #0b2332;
+  box-shadow: none;
+}
+.board-row .lbl {
+  display: none;
+}
+.roa {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 46px;
+  gap: 10px;
+  align-items: center;
+}
+.roa .track {
+  height: 10px;
+  background: var(--border);
+}
+.roa .track span {
+  display: block;
+  height: 100%;
+  background: var(--good);
+}
+.roa b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.roa.warning .track span {
+  background: var(--warning-fill);
+}
+.roa.critical .track span {
+  background: var(--critical);
+}
+.roa.critical b {
+  color: var(--critical);
+}
+
+/* ---- Upstream graph ---- */
+.graph-wrap {
+  overflow-x: auto;
+}
+.graph-wrap svg {
+  display: block;
+  min-width: 680px;
+}
+.graph-wrap .edge {
+  fill: none;
+  stroke: var(--c, var(--ink));
+  stroke-opacity: 0.72;
+  stroke-linecap: round;
+  transition: stroke-opacity 150ms ease;
+}
+.graph-wrap .node {
+  cursor: pointer;
+}
+.graph-wrap .node rect {
+  fill: var(--solid);
+}
+.graph-wrap .node[data-side="l"] rect {
+  fill: var(--c);
+}
+.graph-wrap .node text {
+  fill: var(--ink);
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.graph-wrap .node text.asn {
+  fill: var(--ink-muted);
+  font-size: 12px;
+  font-family: var(--mono);
+  font-weight: 500;
+}
+.graph-wrap .node[data-side="l"] text,
+.graph-wrap .node[data-side="l"] text.asn {
+  fill: #0b2332;
+}
+.graph-wrap .graph-empty {
+  fill: var(--ink-muted);
+  font-size: 15px;
+}
+.graph-wrap.focus .edge {
+  stroke-opacity: 0.05;
+}
+.graph-wrap.focus .edge.on {
+  stroke-opacity: 1;
+}
+.graph-wrap.focus .node {
+  opacity: 0.3;
+}
+.graph-wrap.focus .node.on {
+  opacity: 1;
+}

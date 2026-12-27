@@ -19,7 +19,6 @@ from backend.detector.monitor import (
     collapse_path,
     find_expected_asn,
     find_route_leak,
-    origin_asn_from_path,
     severity_for,
     upstream_from_path,
 )

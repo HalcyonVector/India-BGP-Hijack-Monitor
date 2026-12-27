@@ -145,6 +145,7 @@ def update_flags(end, events):
 
 def write_snapshot(end):
     from fastapi.testclient import TestClient
+
     from backend.api import app
 
     snapshot = {"saved_at": end, "source": "ci-capture"}

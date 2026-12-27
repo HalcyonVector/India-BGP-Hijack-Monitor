@@ -231,8 +231,8 @@ def check(prefix: str, origin: int = Query(..., ge=0, le=4294967295), rpki: bool
     status and origin holder name are real RIPEstat lookups."""
     try:
         net = ipaddress.ip_network(prefix.strip(), strict=False)
-    except ValueError:
-        raise HTTPException(status_code=422, detail=f"'{prefix}' is not a valid IP prefix")
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"'{prefix}' is not a valid IP prefix") from exc
     prefix_str = str(net)
 
     exact, networks = _expected_lookup()

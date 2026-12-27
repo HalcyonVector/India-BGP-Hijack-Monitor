@@ -4,3 +4,4 @@ __pycache__/
 logs/*.log
 db/bgp_monitor.db
 .baseline-cache/
+node_modules/

@@ -2,7 +2,7 @@ import js from "@eslint/js";
 import globals from "globals";
 
 export default [
-  { ignores: ["frontend/route-map.js", "docs/**"] },
+  { ignores: [".venv/**", "frontend/route-map.js", "docs/**"] },
   js.configs.recommended,
   {
     files: ["**/*.js"],

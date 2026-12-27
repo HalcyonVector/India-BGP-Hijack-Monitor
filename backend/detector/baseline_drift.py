@@ -17,6 +17,7 @@ History of how this got here, found via live verification:
   unauthenticated limit, so it failed every time.
 Reading a committed file needs no network and has no rate limit.
 """
+
 import json
 import sys
 from pathlib import Path
@@ -57,7 +58,7 @@ def _compute_drift_uncached():
         return {
             "status": "insufficient_history",
             "message": f"Only {len(snapshots)} snapshot(s) in docs/{HISTORY_PATH.name} -- "
-                       f"drift needs at least 2. refresh-baseline.yml adds one per day.",
+            f"drift needs at least 2. refresh-baseline.yml adds one per day.",
             "snapshots": len(snapshots),
         }
 
@@ -78,9 +79,7 @@ def _compute_drift_uncached():
         "compared": {"from": oldest.get("generated_at_utc"), "to": newest.get("generated_at_utc")},
         "total_before": oldest.get("total_prefixes"),
         "total_after": newest.get("total_prefixes"),
-        "total_history": [
-            {"date": s.get("generated_at_utc"), "total": s.get("total_prefixes")} for s in snapshots
-        ],
+        "total_history": [{"date": s.get("generated_at_utc"), "total": s.get("total_prefixes")} for s in snapshots],
         "per_asn_drift": drift,
     }
 
@@ -89,8 +88,9 @@ def print_report(result):
     if result["status"] == "insufficient_history":
         print(result["message"])
         return
-    print(f"Comparing {result['compared']['from']} -> {result['compared']['to']} "
-          f"({result['snapshots']} snapshots total)")
+    print(
+        f"Comparing {result['compared']['from']} -> {result['compared']['to']} ({result['snapshots']} snapshots total)"
+    )
     print(f"Total prefixes: {result['total_before']} -> {result['total_after']}")
     if not result["per_asn_drift"]:
         print("No per-ASN prefix count changes in this window.")

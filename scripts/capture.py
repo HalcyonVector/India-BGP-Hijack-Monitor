@@ -16,6 +16,7 @@ Writes:
 
 Usage: python scripts/capture.py --minutes 20   (baseline must be built first)
 """
+
 import argparse
 import json
 import sys
@@ -67,8 +68,16 @@ def update_daily(start, end, messages, activity, events):
     if entry is None:
         for d in days:
             d.pop("_keys", None)  # only today's keys are needed to count distinct flags
-        entry = {"date": day, "runs": 0, "minutes": 0, "messages": 0,
-                 "updates": {}, "flags": {s: 0 for s in SEVERITIES}, "types": {}, "_keys": []}
+        entry = {
+            "date": day,
+            "runs": 0,
+            "minutes": 0,
+            "messages": 0,
+            "updates": {},
+            "flags": {s: 0 for s in SEVERITIES},
+            "types": {},
+            "_keys": [],
+        }
         days.append(entry)
     entry["runs"] += 1
     entry["minutes"] = round(entry["minutes"] + (end - start) / 60, 1)
@@ -105,18 +114,31 @@ def update_flags(end, events):
         k = flag_key(e)
         row = by_key.get(k)
         if row is None:
-            row = by_key[k] = {"key": k, "type": e["event_type"], "prefix": e["prefix"],
-                               "expected_asn": e["expected_asn"], "observed_asn": e["observed_origin_asn"],
-                               "first_seen": e["timestamp"], "runs_seen": 0}
-        row.update(observed_org=e["observed_origin_org"] or row.get("observed_org"),
-                   rpki_status=e["rpki_status"], severity=e["severity"],
-                   last_seen=e["timestamp"], as_path=json.loads(e["as_path"]) if e["as_path"] else None)
+            row = by_key[k] = {
+                "key": k,
+                "type": e["event_type"],
+                "prefix": e["prefix"],
+                "expected_asn": e["expected_asn"],
+                "observed_asn": e["observed_origin_asn"],
+                "first_seen": e["timestamp"],
+                "runs_seen": 0,
+            }
+        row.update(
+            observed_org=e["observed_origin_org"] or row.get("observed_org"),
+            rpki_status=e["rpki_status"],
+            severity=e["severity"],
+            last_seen=e["timestamp"],
+            as_path=json.loads(e["as_path"]) if e["as_path"] else None,
+        )
         if k not in run_keys:
             row["runs_seen"] += 1
             run_keys.add(k)
     cutoff = end - FLAGS_KEEP_DAYS * 86400
-    entries = sorted((r for r in by_key.values() if r["last_seen"] >= cutoff and not is_sibling(r)),
-                     key=lambda r: r["last_seen"], reverse=True)
+    entries = sorted(
+        (r for r in by_key.values() if r["last_seen"] >= cutoff and not is_sibling(r)),
+        key=lambda r: r["last_seen"],
+        reverse=True,
+    )
     write_json(FLAGS, {"updated_at": end, "keep_days": FLAGS_KEEP_DAYS, "entries": entries})
     return len(entries)
 
@@ -127,8 +149,13 @@ def write_snapshot(end):
 
     snapshot = {"saved_at": end, "source": "ci-capture"}
     with TestClient(app) as client:
-        for key, path in {"status": "/api/status", "asns": "/api/asns", "live": "/api/live?feed_limit=200",
-                          "events": "/api/events?limit=50", "drift": "/api/baseline-drift"}.items():
+        for key, path in {
+            "status": "/api/status",
+            "asns": "/api/asns",
+            "live": "/api/live?feed_limit=200",
+            "events": "/api/events?limit=50",
+            "drift": "/api/baseline-drift",
+        }.items():
             resp = client.get(path)
             resp.raise_for_status()
             snapshot[key] = resp.json()
@@ -150,19 +177,28 @@ def main():
         sys.exit("no messages received: RIS Live unreachable from this runner? Nothing written.")
 
     conn = store.get_connection()
-    activity = {r["asn"]: (r["a"], r["w"]) for r in conn.execute(
-        "SELECT asn, SUM(announcements) a, SUM(withdrawals) w FROM activity_minutely "
-        "WHERE minute >= ? GROUP BY asn", (int(start // 60 * 60),)) if r["asn"] in TRACKED_ASNS}
-    events = [dict(r) for r in conn.execute(
-        "SELECT * FROM events WHERE timestamp >= ? ORDER BY timestamp", (start - 300,))]
+    activity = {
+        r["asn"]: (r["a"], r["w"])
+        for r in conn.execute(
+            "SELECT asn, SUM(announcements) a, SUM(withdrawals) w FROM activity_minutely "
+            "WHERE minute >= ? GROUP BY asn",
+            (int(start // 60 * 60),),
+        )
+        if r["asn"] in TRACKED_ASNS
+    }
+    events = [
+        dict(r) for r in conn.execute("SELECT * FROM events WHERE timestamp >= ? ORDER BY timestamp", (start - 300,))
+    ]
     conn.close()
 
     day = update_daily(start, end, state["count"], activity, events)
     kept = update_flags(end, events)
     write_snapshot(end)
-    print(f"captured {state['count']} messages, {len(events)} events in {(end - start) / 60:.1f} min; "
-          f"today so far: {day['runs']} runs, {sum(day['flags'].values())} distinct flags; "
-          f"{kept} flags kept in {FLAGS.relative_to(ROOT)}")
+    print(
+        f"captured {state['count']} messages, {len(events)} events in {(end - start) / 60:.1f} min; "
+        f"today so far: {day['runs']} runs, {sum(day['flags'].values())} distinct flags; "
+        f"{kept} flags kept in {FLAGS.relative_to(ROOT)}"
+    )
 
 
 if __name__ == "__main__":

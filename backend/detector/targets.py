@@ -29,8 +29,8 @@ TRACKED_ASNS = {
 # AS18066 (Tata Communications Lanka) and AS6453 (Tata's global backbone).
 # Holders confirmed with RIPEstat as-overview on 2026-12-10.
 SIBLING_GROUPS = [
-    {24560, 9498, 45609},          # Bharti Airtel
-    {4755, 6453, 10199, 18066},    # Tata Communications
+    {24560, 9498, 45609},  # Bharti Airtel
+    {4755, 6453, 10199, 18066},  # Tata Communications
 ]
 
 

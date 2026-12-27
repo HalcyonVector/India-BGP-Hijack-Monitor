@@ -18,6 +18,7 @@ on every restart. Two mechanisms keep it populated without a manual re-run:
    background thread to refresh with fully live data within ~5 minutes,
    the same pattern already used for the inline monitor.
 """
+
 import calendar
 import json
 import random
@@ -64,8 +65,7 @@ def seed_from_committed_summary():
 
         seeded = 0
         for asn_str, row in summary.get("per_asn", {}).items():
-            store.set_rpki_coverage(conn, int(asn_str), row["sample_size"], row["covered_count"],
-                                     checked_at=checked_at)
+            store.set_rpki_coverage(conn, int(asn_str), row["sample_size"], row["covered_count"], checked_at=checked_at)
             seeded += 1
         conn.commit()
         return seeded
@@ -83,9 +83,7 @@ def check_rpki(asn, prefix):
 
 
 def compute_coverage_for_asn(conn, asn, sample_size=SAMPLE_SIZE):
-    rows = conn.execute(
-        "SELECT prefix FROM baseline_prefixes WHERE asn = ?", (asn,)
-    ).fetchall()
+    rows = conn.execute("SELECT prefix FROM baseline_prefixes WHERE asn = ?", (asn,)).fetchall()
     if not rows:
         return 0, 0
     prefixes = [r["prefix"] for r in rows]

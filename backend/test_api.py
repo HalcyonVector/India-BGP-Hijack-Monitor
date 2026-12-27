@@ -6,6 +6,7 @@ tests: real data, not mocks), so `python backend/detector/baseline.py`
 must have been run first -- already true in CI (see .github/workflows/test.yml)
 and for anyone who followed the Quick Start.
 """
+
 import sys
 from pathlib import Path
 
@@ -19,13 +20,13 @@ from backend.detector.targets import TRACKED_ASNS
 def run_tests():
     results = []
     with TestClient(app) as client:
-
         # /api/status
         r = client.get("/api/status")
         ok = r.status_code == 200
         data = r.json() if ok else {}
-        ok = ok and all(k in data for k in
-                         ("messages_seen", "total_events", "baseline_prefix_count", "tracked_asn_count"))
+        ok = ok and all(
+            k in data for k in ("messages_seen", "total_events", "baseline_prefix_count", "tracked_asn_count")
+        )
         ok = ok and data.get("tracked_asn_count") == len(TRACKED_ASNS)
         results.append(("GET /api/status has the expected shape", ok))
 
@@ -81,8 +82,11 @@ def run_tests():
         # /api/check: fabricated more-specific hijack is flagged the same way the monitor would
         r = client.get("/api/check", params={"prefix": "122.160.5.0/28", "origin": 64512, "rpki": False})
         data = r.json() if r.status_code == 200 else {}
-        ok = data.get("flagged") and data.get("event_type") == "unexpected_more_specific" \
+        ok = (
+            data.get("flagged")
+            and data.get("event_type") == "unexpected_more_specific"
             and data.get("expected_asn") == 24560
+        )
         results.append(("GET /api/check: fabricated sub-prefix hijack is flagged", bool(ok)))
 
         # /api/check: untracked space is ignored, garbage input is rejected

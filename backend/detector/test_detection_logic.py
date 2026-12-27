@@ -7,14 +7,21 @@ messages) proved precision; this proves the logic correctly flags a hijack
 when one occurs, using a deliberately fabricated scenario -- NOT a claim
 that a real historical incident was observed.
 """
+
 import ipaddress
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 from backend.detector.monitor import (
-    build_expected_lookup, classify_announcement, collapse_path, find_expected_asn, find_route_leak, origin_asn_from_path,
-    severity_for, upstream_from_path,
+    build_expected_lookup,
+    classify_announcement,
+    collapse_path,
+    find_expected_asn,
+    find_route_leak,
+    origin_asn_from_path,
+    severity_for,
+    upstream_from_path,
 )
 from db import store
 
@@ -55,15 +62,21 @@ def run_tests():
 
     # 6. Severity uses RIPEstat's real status strings. It never returns a bare
     # 'invalid' -- an exact match on that once meant nothing could go critical.
-    ok = (severity_for("invalid_asn") == "critical" and severity_for("invalid_length") == "critical"
-          and severity_for("valid") == "info" and severity_for("unknown") == "warning"
-          and severity_for(None) == "warning")
+    ok = (
+        severity_for("invalid_asn") == "critical"
+        and severity_for("invalid_length") == "critical"
+        and severity_for("valid") == "info"
+        and severity_for("unknown") == "warning"
+        and severity_for(None) == "warning"
+    )
     results.append(("severity: invalid_asn/invalid_length -> critical, valid -> info", ok))
 
     # 7. Upstream extraction ignores AS-path prepending
-    ok = (collapse_path([3356, 9498, 9498, 9498]) == [3356, 9498]
-          and upstream_from_path([5394, 57463, 9498, 9498]) == 57463
-          and upstream_from_path([9498]) is None)
+    ok = (
+        collapse_path([3356, 9498, 9498, 9498]) == [3356, 9498]
+        and upstream_from_path([5394, 57463, 9498, 9498]) == 57463
+        and upstream_from_path([9498]) is None
+    )
     results.append(("upstream = hop before origin, prepends collapsed", ok))
 
     # 8. Airtel's sibling ASN announcing Airtel space is not a hijack
@@ -87,11 +100,13 @@ def run_tests():
     # 10. Route-leak heuristic: a smaller network between two Tier-1s.
     # The 2019-06-24 Verizon leak's real path shape: 396531 (Allegheny) took
     # DQE's routes and handed them to its other provider, Verizon (AS701).
-    ok = (find_route_leak([701, 396531, 33154, 3356, 13335]) == (396531, [701, 396531, 33154, 3356])
-          and find_route_leak([13237, 6461, 7473, 9498, 24560]) is None   # one Tier-1: normal transit
-          and find_route_leak([3356, 1299, 9498, 24560]) is None          # Tier-1s peering directly
-          and find_route_leak([1299, 9498, 9498, 3356, 24560]) == (9498, [1299, 9498, 3356])
-          and find_route_leak([3356, 3549, 1299, 9498]) is None)          # Lumen siblings are one org
+    ok = (
+        find_route_leak([701, 396531, 33154, 3356, 13335]) == (396531, [701, 396531, 33154, 3356])
+        and find_route_leak([13237, 6461, 7473, 9498, 24560]) is None  # one Tier-1: normal transit
+        and find_route_leak([3356, 1299, 9498, 24560]) is None  # Tier-1s peering directly
+        and find_route_leak([1299, 9498, 9498, 3356, 24560]) == (9498, [1299, 9498, 3356])
+        and find_route_leak([3356, 3549, 1299, 9498]) is None
+    )  # Lumen siblings are one org
     results.append(("route leak: non-Tier-1 between two Tier-1s, prepends and siblings handled", ok))
 
     all_pass = True

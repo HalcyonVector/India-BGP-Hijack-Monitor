@@ -13,6 +13,7 @@ practical over one connection, so this subscribes to the largest ~8 blocks
 per tracked ASN (db.store.top_prefixes_by_asn) -- a scoping trade-off, not
 full coverage. See docs/limitations.md.
 """
+
 import ipaddress
 import json
 import queue
@@ -97,8 +98,7 @@ def classify_announcement(prefix_str, origin, exact, networks):
     event_type = None
     if flagged:
         event_type = "unexpected_more_specific" if match_kind == "covering" else "origin_mismatch"
-    return {"expected_asn": expected_asn, "match_kind": match_kind,
-            "flagged": flagged, "event_type": event_type}
+    return {"expected_asn": expected_asn, "match_kind": match_kind, "flagged": flagged, "event_type": event_type}
 
 
 def is_rpki_invalid(rpki_status):
@@ -151,23 +151,27 @@ def upstream_from_path(path):
 # (RFC 7908, type 1 "hairpin" / type 4). A heuristic, not a relationship
 # database: see docs/limitations.md.
 TRANSIT_FREE = {
-    174,                # Cogent
-    209, 3356, 3549,    # Lumen (CenturyLink / Level 3)
-    701, 702, 703,      # Verizon
-    1239,               # Sprint
-    1299,               # Arelion (Telia)
-    2828,               # XO (Verizon)
-    2914,               # NTT
-    3257,               # GTT
-    3320,               # Deutsche Telekom
-    3491,               # PCCW
-    5511,               # Orange
-    6453,               # Tata Communications (global)
-    6461,               # Zayo
-    6762,               # Telecom Italia Sparkle
-    6830,               # Liberty Global
-    7018,               # AT&T
-    12956,              # Telxius
+    174,  # Cogent
+    209,
+    3356,
+    3549,  # Lumen (CenturyLink / Level 3)
+    701,
+    702,
+    703,  # Verizon
+    1239,  # Sprint
+    1299,  # Arelion (Telia)
+    2828,  # XO (Verizon)
+    2914,  # NTT
+    3257,  # GTT
+    3320,  # Deutsche Telekom
+    3491,  # PCCW
+    5511,  # Orange
+    6453,  # Tata Communications (global)
+    6461,  # Zayo
+    6762,  # Telecom Italia Sparkle
+    6830,  # Liberty Global
+    7018,  # AT&T
+    12956,  # Telxius
 }
 
 
@@ -182,7 +186,7 @@ def find_route_leak(path):
     for i, hop in enumerate(hops):
         if hop in TRANSIT_FREE:
             if last_t1 is not None and i - last_t1 > 1:
-                return hops[last_t1 + 1], hops[last_t1:i + 1]
+                return hops[last_t1 + 1], hops[last_t1 : i + 1]
             last_t1 = i
     return None
 
@@ -256,14 +260,24 @@ def record_normal_activity(conn, data, exact, networks, name_queue):
             if asn is not None:
                 per_asn.setdefault(asn, []).append(prefix_str)
         for asn, matched in per_asn.items():
-            store.record_activity(conn, asn, ts,
-                                  announcements=len(matched) if kind == "announce" else 0,
-                                  withdrawals=len(matched) if kind == "withdraw" else 0)
+            store.record_activity(
+                conn,
+                asn,
+                ts,
+                announcements=len(matched) if kind == "announce" else 0,
+                withdrawals=len(matched) if kind == "withdraw" else 0,
+            )
             store.insert_recent_update(
-                conn, timestamp=ts, kind=kind, prefix=matched[0], prefix_count=len(matched),
-                asn=asn, origin_asn=origin if kind == "announce" else None,
+                conn,
+                timestamp=ts,
+                kind=kind,
+                prefix=matched[0],
+                prefix_count=len(matched),
+                asn=asn,
+                origin_asn=origin if kind == "announce" else None,
                 as_path=json.dumps(collapse_path(path)) if kind == "announce" else None,
-                collector=data.get("host"), peer_asn=_int_or_none(data.get("peer_asn")),
+                collector=data.get("host"),
+                peer_asn=_int_or_none(data.get("peer_asn")),
             )
             if kind == "announce" and upstream and same_org(origin, asn):
                 if store.record_upstream(conn, asn, upstream, ts):
@@ -287,12 +301,18 @@ def record_route_leak(conn, data, announced, exact, networks, last_flagged, stat
             return
         last_flagged[key] = time.time()
         store.insert_event(
-            conn, event_type="possible_route_leak", prefix=prefix_str,
-            expected_asn=expected_asn, observed_origin_asn=leaker,
+            conn,
+            event_type="possible_route_leak",
+            prefix=prefix_str,
+            expected_asn=expected_asn,
+            observed_origin_asn=leaker,
             observed_origin_org=lookup_asn_org(leaker),
-            as_path=json.dumps(collapse_path(data.get("path"))), rpki_status=None,
-            peer=data.get("peer"), raw_message=json.dumps({"tier1_sandwich": sandwich}),
-            severity="warning", timestamp=data.get("timestamp"),
+            as_path=json.dumps(collapse_path(data.get("path"))),
+            rpki_status=None,
+            peer=data.get("peer"),
+            raw_message=json.dumps({"tier1_sandwich": sandwich}),
+            severity="warning",
+            timestamp=data.get("timestamp"),
         )
         conn.commit()
         state["events"] += 1
@@ -313,18 +333,21 @@ def run_monitor(max_messages=None, max_seconds=None):
     exact, networks = build_expected_lookup(conn)
     targets = subscription_targets(conn)
     name_queue = start_name_resolver()
-    print(f"Subscribing to {len(targets)} representative prefixes across "
-          f"{len(TRACKED_ASNS)} tracked ASNs...")
+    print(f"Subscribing to {len(targets)} representative prefixes across {len(TRACKED_ASNS)} tracked ASNs...")
 
     state = {"count": 0, "events": 0, "start": time.monotonic()}
     last_flagged = {}  # (prefix, origin) -> wall-clock time it was last stored
 
     def on_open(ws):
         for prefix in targets:
-            ws.send(json.dumps({
-                "type": "ris_subscribe",
-                "data": {"prefix": prefix, "moreSpecific": True, "type": "UPDATE"},
-            }))
+            ws.send(
+                json.dumps(
+                    {
+                        "type": "ris_subscribe",
+                        "data": {"prefix": prefix, "moreSpecific": True, "type": "UPDATE"},
+                    }
+                )
+            )
         print("Subscribed. Listening...")
 
     def on_message(ws, message):
@@ -357,17 +380,25 @@ def run_monitor(max_messages=None, max_seconds=None):
             severity = severity_for(rpki_status)
 
             store.insert_event(
-                conn, event_type=event_type, prefix=prefix_str,
-                expected_asn=expected_asn, observed_origin_asn=origin,
+                conn,
+                event_type=event_type,
+                prefix=prefix_str,
+                expected_asn=expected_asn,
+                observed_origin_asn=origin,
                 observed_origin_org=observed_org,
-                as_path=json.dumps(data.get("path")), rpki_status=rpki_status,
-                peer=data.get("peer"), raw_message=json.dumps(data),
-                severity=severity, timestamp=data.get("timestamp"),
+                as_path=json.dumps(data.get("path")),
+                rpki_status=rpki_status,
+                peer=data.get("peer"),
+                raw_message=json.dumps(data),
+                severity=severity,
+                timestamp=data.get("timestamp"),
             )
             conn.commit()
             state["events"] += 1
-            print(f"  [{severity.upper()}] {prefix_str}: expected AS{expected_asn}, "
-                  f"observed AS{origin} ({observed_org}) (rpki={rpki_status})")
+            print(
+                f"  [{severity.upper()}] {prefix_str}: expected AS{expected_asn}, "
+                f"observed AS{origin} ({observed_org}) (rpki={rpki_status})"
+            )
 
         record_route_leak(conn, data, announced, exact, networks, last_flagged, state)
 
@@ -415,8 +446,7 @@ def run_monitor(max_messages=None, max_seconds=None):
     try:
         while True:
             connected_at = time.monotonic()
-            state["ws"] = websocket.WebSocketApp(RIS_WS_URL, on_open=on_open, on_message=handle,
-                                                 on_error=on_error)
+            state["ws"] = websocket.WebSocketApp(RIS_WS_URL, on_open=on_open, on_message=handle, on_error=on_error)
             state["ws"].run_forever(ping_interval=30, ping_timeout=10)
             state["ws"] = None  # nothing for the watchdog to close while we wait
             if max_messages or timed_out():
@@ -435,9 +465,13 @@ def run_monitor(max_messages=None, max_seconds=None):
 
 if __name__ == "__main__":
     import argparse
+
     parser = argparse.ArgumentParser(description="Run the live BGP monitor.")
-    parser.add_argument("--max-seconds", type=int, default=None,
-                         help="Stop after N seconds (omit to run indefinitely, "
-                              "e.g. as a background service via run_monitor.bat)")
+    parser.add_argument(
+        "--max-seconds",
+        type=int,
+        default=None,
+        help="Stop after N seconds (omit to run indefinitely, e.g. as a background service via run_monitor.bat)",
+    )
     args = parser.parse_args()
     run_monitor(max_seconds=args.max_seconds)

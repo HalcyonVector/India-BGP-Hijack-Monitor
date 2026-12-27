@@ -40,27 +40,49 @@ def top_prefixes_by_asn(conn, asn, n=8):
     ASN -- used to pick a manageable subscription shortlist instead of
     subscribing to every individual announced prefix (thousands per ASN).
     """
-    rows = conn.execute(
-        "SELECT prefix FROM baseline_prefixes WHERE asn = ?", (asn,)
-    ).fetchall()
+    rows = conn.execute("SELECT prefix FROM baseline_prefixes WHERE asn = ?", (asn,)).fetchall()
+
     def plen(p):
         try:
             return int(p["prefix"].split("/")[1])
         except (IndexError, ValueError):
             return 32
+
     rows = sorted(rows, key=plen)
     return [r["prefix"] for r in rows[:n]]
 
 
-def insert_event(conn, event_type, prefix, expected_asn, observed_origin_asn=None,
-                  observed_origin_org=None, as_path=None, rpki_status=None, peer=None,
-                  raw_message=None, severity="info", timestamp=None):
+def insert_event(
+    conn,
+    event_type,
+    prefix,
+    expected_asn,
+    observed_origin_asn=None,
+    observed_origin_org=None,
+    as_path=None,
+    rpki_status=None,
+    peer=None,
+    raw_message=None,
+    severity="info",
+    timestamp=None,
+):
     conn.execute(
         "INSERT INTO events (timestamp, event_type, prefix, observed_origin_asn, "
         "observed_origin_org, expected_asn, as_path, rpki_status, peer, raw_message, severity) "
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        (timestamp or time.time(), event_type, prefix, observed_origin_asn, observed_origin_org,
-         expected_asn, as_path, rpki_status, peer, raw_message, severity),
+        (
+            timestamp or time.time(),
+            event_type,
+            prefix,
+            observed_origin_asn,
+            observed_origin_org,
+            expected_asn,
+            as_path,
+            rpki_status,
+            peer,
+            raw_message,
+            severity,
+        ),
     )
 
 
@@ -76,8 +98,7 @@ def touch_monitor_status(conn, messages_delta=1):
 
 def set_rpki_coverage(conn, asn, sample_size, covered_count, checked_at=None):
     conn.execute(
-        "INSERT OR REPLACE INTO rpki_coverage (asn, sample_size, covered_count, checked_at) "
-        "VALUES (?, ?, ?, ?)",
+        "INSERT OR REPLACE INTO rpki_coverage (asn, sample_size, covered_count, checked_at) VALUES (?, ?, ?, ?)",
         (asn, sample_size, covered_count, checked_at if checked_at is not None else int(time.time())),
     )
 
@@ -103,8 +124,9 @@ def record_activity(conn, asn, timestamp, announcements=0, withdrawals=0):
     )
 
 
-def insert_recent_update(conn, timestamp, kind, prefix, prefix_count, asn,
-                          origin_asn=None, as_path=None, collector=None, peer_asn=None):
+def insert_recent_update(
+    conn, timestamp, kind, prefix, prefix_count, asn, origin_asn=None, as_path=None, collector=None, peer_asn=None
+):
     conn.execute(
         "INSERT INTO recent_updates (timestamp, kind, prefix, prefix_count, asn, origin_asn, "
         "as_path, collector, peer_asn) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
@@ -115,8 +137,7 @@ def insert_recent_update(conn, timestamp, kind, prefix, prefix_count, asn,
 def record_upstream(conn, asn, upstream_asn, timestamp):
     """Returns True the first time this (asn, upstream) pair is seen."""
     cur = conn.execute(
-        "UPDATE upstream_edges SET seen_count = seen_count + 1, last_seen = ? "
-        "WHERE asn = ? AND upstream_asn = ?",
+        "UPDATE upstream_edges SET seen_count = seen_count + 1, last_seen = ? WHERE asn = ? AND upstream_asn = ?",
         (timestamp, asn, upstream_asn),
     )
     if cur.rowcount:
@@ -142,11 +163,9 @@ def set_asn_name(conn, asn, holder):
 def prune_activity(conn):
     """Keeps the activity tables bounded -- the Render free tier has a small
     ephemeral disk and this runs for weeks at a time."""
-    conn.execute("DELETE FROM activity_minutely WHERE minute < ?",
-                 (int(time.time()) - ACTIVITY_RETENTION_SECONDS,))
+    conn.execute("DELETE FROM activity_minutely WHERE minute < ?", (int(time.time()) - ACTIVITY_RETENTION_SECONDS,))
     conn.execute(
-        "DELETE FROM recent_updates WHERE id <= "
-        "(SELECT id FROM recent_updates ORDER BY id DESC LIMIT 1 OFFSET ?)",
+        "DELETE FROM recent_updates WHERE id <= (SELECT id FROM recent_updates ORDER BY id DESC LIMIT 1 OFFSET ?)",
         (RECENT_UPDATES_KEEP,),
     )
 

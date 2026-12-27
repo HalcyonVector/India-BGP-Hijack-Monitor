@@ -16,6 +16,7 @@ delay -- and if RUN_RPKI_REFRESH_INLINE=1, a background thread then
 re-samples live RIPEstat data to bring it fully current within ~5 minutes.
 No manual re-run required after a restart.
 """
+
 import ipaddress
 import json
 import os
@@ -31,7 +32,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from backend.detector.baseline import build_baseline
 from backend.detector.baseline_drift import compute_drift
 from backend.detector.monitor import (
-    build_expected_lookup, check_rpki, classify_announcement, lookup_asn_org, run_monitor,
+    build_expected_lookup,
+    check_rpki,
+    classify_announcement,
+    lookup_asn_org,
+    run_monitor,
     severity_for,
 )
 from backend.detector.rpki_coverage import compute_all as compute_rpki_coverage
@@ -65,12 +70,16 @@ def maybe_start_inline_monitor():
 
     seeded = seed_from_committed_summary()
     if seeded:
-        print(f"Seeded RPKI coverage for {seeded} ASNs from docs/rpki-coverage-summary.json "
-              f"(committed snapshot -- self-healing after a restart, no manual re-run needed)")
+        print(
+            f"Seeded RPKI coverage for {seeded} ASNs from docs/rpki-coverage-summary.json "
+            f"(committed snapshot -- self-healing after a restart, no manual re-run needed)"
+        )
 
     if os.environ.get("RUN_RPKI_REFRESH_INLINE") == "1":
-        print("RUN_RPKI_REFRESH_INLINE=1: refreshing RPKI coverage with live data in the background "
-              "(~5 min, 9 ASNs x 30 samples)...")
+        print(
+            "RUN_RPKI_REFRESH_INLINE=1: refreshing RPKI coverage with live data in the background "
+            "(~5 min, 9 ASNs x 30 samples)..."
+        )
         thread = threading.Thread(target=compute_rpki_coverage, daemon=True)
         thread.start()
 
@@ -78,9 +87,7 @@ def maybe_start_inline_monitor():
 @app.get("/api/asns")
 def list_tracked_asns():
     conn = store.get_connection()
-    counts = conn.execute(
-        "SELECT asn, COUNT(*) c FROM baseline_prefixes GROUP BY asn"
-    ).fetchall()
+    counts = conn.execute("SELECT asn, COUNT(*) c FROM baseline_prefixes GROUP BY asn").fetchall()
     rpki = store.get_rpki_coverage(conn)
     sample_prefixes = {asn: store.top_prefixes_by_asn(conn, asn, n=1) for asn in TRACKED_ASNS}
     conn.close()
@@ -88,15 +95,17 @@ def list_tracked_asns():
     result = []
     for asn, name in TRACKED_ASNS.items():
         cov = rpki.get(asn)
-        result.append({
-            "asn": asn,
-            "name": name,
-            "baseline_prefix_count": prefix_counts.get(asn, 0),
-            "rpki_sample_size": cov["sample_size"] if cov else None,
-            "rpki_covered_count": cov["covered_count"] if cov else None,
-            "rpki_checked_at": cov["checked_at"] if cov else None,
-            "sample_prefix": (sample_prefixes.get(asn) or [None])[0],
-        })
+        result.append(
+            {
+                "asn": asn,
+                "name": name,
+                "baseline_prefix_count": prefix_counts.get(asn, 0),
+                "rpki_sample_size": cov["sample_size"] if cov else None,
+                "rpki_covered_count": cov["covered_count"] if cov else None,
+                "rpki_checked_at": cov["checked_at"] if cov else None,
+                "sample_prefix": (sample_prefixes.get(asn) or [None])[0],
+            }
+        )
     return result
 
 
@@ -109,9 +118,7 @@ def list_events(limit: int = Query(50, le=500), severity: str | None = None):
             (severity, limit),
         ).fetchall()
     else:
-        rows = conn.execute(
-            "SELECT * FROM events ORDER BY timestamp DESC LIMIT ?", (limit,)
-        ).fetchall()
+        rows = conn.execute("SELECT * FROM events ORDER BY timestamp DESC LIMIT ?", (limit,)).fetchall()
     conn.close()
     return [dict(r) for r in rows]
 
@@ -132,8 +139,9 @@ def status():
     conn = store.get_connection()
     row = conn.execute("SELECT * FROM monitor_status WHERE id = 1").fetchone()
     event_count = conn.execute("SELECT COUNT(*) c FROM events").fetchone()["c"]
-    by_severity = {r["severity"]: r["c"] for r in conn.execute(
-        "SELECT severity, COUNT(*) c FROM events GROUP BY severity")}
+    by_severity = {
+        r["severity"]: r["c"] for r in conn.execute("SELECT severity, COUNT(*) c FROM events GROUP BY severity")
+    }
     baseline_count = conn.execute("SELECT COUNT(*) c FROM baseline_prefixes").fetchone()["c"]
     conn.close()
     return {
@@ -167,8 +175,10 @@ def live(feed_limit: int = Query(40, le=200)):
         row["as_path"] = json.loads(row["as_path"]) if row["as_path"] else None
         feed.append(row)
 
-    activity = {asn: {"announcements": [0] * ACTIVITY_WINDOW_MINUTES,
-                      "withdrawals": [0] * ACTIVITY_WINDOW_MINUTES} for asn in TRACKED_ASNS}
+    activity = {
+        asn: {"announcements": [0] * ACTIVITY_WINDOW_MINUTES, "withdrawals": [0] * ACTIVITY_WINDOW_MINUTES}
+        for asn in TRACKED_ASNS
+    }
     for r in conn.execute("SELECT * FROM activity_minutely WHERE minute >= ?", (start_minute,)):
         if r["asn"] not in activity:
             continue
@@ -177,9 +187,12 @@ def live(feed_limit: int = Query(40, le=200)):
             activity[r["asn"]]["announcements"][i] = r["announcements"]
             activity[r["asn"]]["withdrawals"][i] = r["withdrawals"]
 
-    edges = [dict(r) for r in conn.execute(
-        "SELECT asn, upstream_asn, seen_count, last_seen FROM upstream_edges "
-        "ORDER BY seen_count DESC LIMIT 60")]
+    edges = [
+        dict(r)
+        for r in conn.execute(
+            "SELECT asn, upstream_asn, seen_count, last_seen FROM upstream_edges ORDER BY seen_count DESC LIMIT 60"
+        )
+    ]
     conn.close()
 
     for e in edges:
@@ -225,8 +238,13 @@ def check(prefix: str, origin: int = Query(..., ge=0, le=4294967295), rpki: bool
     exact, networks = _expected_lookup()
     verdict = classify_announcement(prefix_str, origin, exact, networks)
     if verdict is None:
-        return {"prefix": prefix_str, "origin": origin, "tracked": False, "flagged": False,
-                "explanation": "Not inside any tracked Indian ISP's baseline -- the monitor ignores it."}
+        return {
+            "prefix": prefix_str,
+            "origin": origin,
+            "tracked": False,
+            "flagged": False,
+            "explanation": "Not inside any tracked Indian ISP's baseline -- the monitor ignores it.",
+        }
 
     expected = verdict["expected_asn"]
     rpki_status = check_rpki(origin, prefix_str) if rpki else None

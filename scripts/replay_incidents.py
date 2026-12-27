@@ -16,6 +16,7 @@ script uses it). Downloads ~10 MB of public RIS files into --cache.
 
 Usage: python scripts/replay_incidents.py [--cache DIR]
 """
+
 import argparse
 import ipaddress
 import json
@@ -80,9 +81,11 @@ INCIDENTS = [
         "source": "https://blog.cloudflare.com/cloudflare-1111-incident-on-june-27-2024/",
         "baseline": {"1.1.1.0/24": 13335},
         "expect": {"leaker": 262504},
-        "note": ("The /32 hijack never reached a RIS collector (no collector peer accepted a /32). "
-                 "rrc15 (Sao Paulo) did record the leak, as paths like 1031 > 262504 > 267613 > 13335, "
-                 "but no Tier-1 network sits on both sides of it, so the Tier-1 heuristic misses it."),
+        "note": (
+            "The /32 hijack never reached a RIS collector (no collector peer accepted a /32). "
+            "rrc15 (Sao Paulo) did record the leak, as paths like 1031 > 262504 > 267613 > 13335, "
+            "but no Tier-1 network sits on both sides of it, so the Tier-1 heuristic misses it."
+        ),
         "collector": "rrc15",
         "files": ["20240627.1850", "20240627.1855", "20240627.1900"],
     },
@@ -155,25 +158,42 @@ def replay(inc, cache):
                 if v["flagged"]:
                     flagged += 1
                     key = f"{p}|{origin}"
-                    f = flags.setdefault(key, {"prefix": p, "origin": origin, "event_type": v["event_type"],
-                                               "peers": set(), "first_seen": ts,
-                                               "example_path": collapse_path(as_path)})
+                    f = flags.setdefault(
+                        key,
+                        {
+                            "prefix": p,
+                            "origin": origin,
+                            "event_type": v["event_type"],
+                            "peers": set(),
+                            "first_seen": ts,
+                            "example_path": collapse_path(as_path),
+                        },
+                    )
                     f["peers"].add(peer_as)
                     first = min(first or ts, ts)
                 else:
                     clean += 1
                 if leak:
                     leaker, sandwich = leak
-                    l = leaks.setdefault(leaker, {"leaker": leaker, "prefixes": set(), "peers": set(),
-                                                  "first_seen": ts, "example_sandwich": sandwich})
+                    l = leaks.setdefault(
+                        leaker,
+                        {
+                            "leaker": leaker,
+                            "prefixes": set(),
+                            "peers": set(),
+                            "first_seen": ts,
+                            "example_sandwich": sandwich,
+                        },
+                    )
                     l["prefixes"].add(p)
                     l["peers"].add(peer_as)
                     first = min(first or ts, ts)
 
-    flag_rows = sorted(({**f, "peers": len(f["peers"])} for f in flags.values()),
-                       key=lambda f: -f["peers"])
-    leak_rows = sorted(({**l, "prefixes": len(l["prefixes"]), "peers": len(l["peers"])} for l in leaks.values()),
-                       key=lambda l: -l["prefixes"])
+    flag_rows = sorted(({**f, "peers": len(f["peers"])} for f in flags.values()), key=lambda f: -f["peers"])
+    leak_rows = sorted(
+        ({**l, "prefixes": len(l["prefixes"]), "peers": len(l["peers"])} for l in leaks.values()),
+        key=lambda l: -l["prefixes"],
+    )
     if "origin" in inc["expect"]:
         caught = any(f["origin"] == inc["expect"]["origin"] for f in flag_rows)
     else:
@@ -201,11 +221,14 @@ def main():
     for inc in INCIDENTS:
         r = replay(inc, args.cache)
         results.append(r)
-        print(f"{'CAUGHT' if r['caught'] else 'MISSED'}  {r['id']}: {r['announcements_in_scope']} announcements "
-              f"in scope, {r['announcements_flagged']} flagged, {len(r['leaks'])} leakers, first at {r['first_detection_utc']}")
+        print(
+            f"{'CAUGHT' if r['caught'] else 'MISSED'}  {r['id']}: {r['announcements_in_scope']} announcements "
+            f"in scope, {r['announcements_flagged']} flagged, {len(r['leaks'])} leakers, first at {r['first_detection_utc']}"
+        )
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"generated_at": time.time(), "incidents": results}, indent=1, default=list) + "\n",
-                   encoding="utf-8")
+    OUT.write_text(
+        json.dumps({"generated_at": time.time(), "incidents": results}, indent=1, default=list) + "\n", encoding="utf-8"
+    )
     print(f"wrote {OUT.relative_to(ROOT)}")
 
 

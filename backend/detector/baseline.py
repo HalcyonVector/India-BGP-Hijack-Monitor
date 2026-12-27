@@ -13,6 +13,7 @@ get a second pass after a pause, and:
                     still fails. Not for the daily baseline job: it records
                     the day's counts, and an old list isn't today's count.
 """
+
 import argparse
 import json
 import sys
@@ -45,7 +46,7 @@ def fetch_announced_prefixes(asn, attempts=MAX_ATTEMPTS):
         except requests.exceptions.RequestException as e:
             if attempt == attempts:
                 raise
-            backoff = 2 ** attempt
+            backoff = 2**attempt
             print(f"  AS{asn}: {e} (attempt {attempt}/{attempts}, retrying in {backoff}s)", flush=True)
             time.sleep(backoff)
 
@@ -109,8 +110,9 @@ def build_baseline(cache_path=None, allow_cached=False, second_pass_wait=SECOND_
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build the prefix baseline from RIPEstat.")
     parser.add_argument("--cache", help="file holding each network's last good prefix list")
-    parser.add_argument("--allow-cached", action="store_true",
-                        help="use the saved list for a network RIPEstat can't serve right now")
+    parser.add_argument(
+        "--allow-cached", action="store_true", help="use the saved list for a network RIPEstat can't serve right now"
+    )
     args = parser.parse_args()
     n, failed = build_baseline(args.cache, args.allow_cached)
     print(f"Baseline built: {n} total prefixes across {len(TRACKED_ASNS) - len(failed)} tracked ASNs.")

@@ -378,6 +378,10 @@
     margin: 10px calc(8% + var(--gutter)) 0;
   }
   .tree-read {
+    --ink: #fff8ea;
+    --ink-2: #f3e9d8;
+    --ink-muted: #d8cab6;
+    background: none;
     position: static;
     max-width: none;
     margin: 0 8%;

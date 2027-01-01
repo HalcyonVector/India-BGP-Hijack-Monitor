@@ -8,7 +8,7 @@ Built with Python (FastAPI, SQLite) and a vanilla JS dashboard on keyless public
 
 **Live demo:** [halcyonvector.github.io/India-BGP-Hijack-Monitor/frontend](https://halcyonvector.github.io/India-BGP-Hijack-Monitor/frontend/) (the page shows the most recent saved data at once, then switches to live data when the backend wakes, which can take up to a minute)
 
-![Dashboard opening view: a tree of recorded routes growing out of India across an plum-coloured world map, each of the nine networks in its own bright colour, ending in the cities whose RIPE collectors heard them, beside the title and above the live counts and key findings](docs/screenshots/dashboard.png)
+![Dashboard opening view: a tree of recorded routes growing out of India across a cream and gold globe on plum, each of the nine networks in its own bright colour, ending in the cities whose RIPE collectors heard them, beside the title and above a line of live counts and the key findings](docs/screenshots/dashboard.png)
 
 ![What the record shows: flags per day by severity, route churn per 1,000 prefixes, who announces inside whose space, and RPKI coverage pooled over weekly samples with 95% confidence intervals](docs/screenshots/analysis.png)
 
@@ -99,7 +99,7 @@ Real results from running this, not projections:
 
 ### UI/UX: Routes Under the Sea
 
-Each section has its own ground, so it is always clear which part of the analysis is on screen: plum for the map and the networks, marigold for the key findings, cream for live traffic, blush for the captured record and a rose fading into plum for validation. Each network keeps one colour family through every chart, bright on the dark grounds and deeper on the light ones.
+Each section has its own ground, so it is always clear which part of the analysis is on screen: plum for the opening and the networks, with the earth in cream and gold, marigold for the key findings, cream for live traffic, blush for the captured record and a rose fading into plum for validation. Each network keeps one colour family through every chart, bright on the dark grounds and deeper on the light ones.
 
 ### Resilience & Accessibility
 

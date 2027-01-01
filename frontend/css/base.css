@@ -14,11 +14,7 @@
   --solid: rgba(255, 236, 214, 0.12);
   --surface: transparent;
   --surface-2: rgba(255, 236, 214, 0.11);
-  --sea: #330e27;
-  --land: #6d2b55;
-  --ring: #85406c;
   --dot: #b98aa6;
-  --label-halo: #330e27;
   --ink: #fff8ea;
   --ink-2: #f3e9d8;
   --ink-muted: #d8cab6;
@@ -82,8 +78,9 @@
 }
 .findings-ground [style*="--isp"],
 #g-live [style*="--isp"],
-#g-analysis [style*="--isp"] {
-  --c: color-mix(in srgb, var(--isp) 52%, #3a0030);
+#g-analysis [style*="--isp"],
+.map [style*="--isp"] {
+  --c: oklch(from var(--isp) 0.5 calc(c * 1.35) h);
 }
 .findings-ground {
   --page: #ffc24b;
@@ -285,12 +282,26 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+/* The globe is a pale earth on the plum page, so it uses dark labels and the
+   deeper network colours, like the light sections below it. */
 .map {
+  --page: #fff8ea;
+  --sea: #fff0d8;
+  --land: #f3bf62;
+  --ring: #b98a4a;
+  --dot: #8a5a3a;
+  --label-halo: #fff0d8;
+  --ink: #2b0c21;
+  --ink-2: #43203a;
+  --ink-muted: #63405a;
   position: relative;
   min-width: 0;
   align-self: end;
 }
+/* The globe is wider than its column: let it run to the window edge, not stop short of it. */
 .map svg {
+  overflow: visible;
+  clip-path: inset(0 -100vw 0 0);
   display: block;
   width: 100%;
   height: auto;
@@ -365,7 +376,7 @@ h1 {
   list-style: none;
   font-size: 14px;
   color: var(--ink);
-  background: #2b0c21e0;
+  background: var(--page);
   border-radius: 8px;
 }
 .key li {

@@ -5,38 +5,36 @@
      and each keeps its own through every chart. Marigold = live, clickable,
      headline; signal red = rejected or low; pale yellow = can't be verified. */
 :root {
-  --depth-1: #123f50;
-  --depth-2: #0f3546;
-  --depth-3: #0d2c3c;
-  --depth-4: #0b2332;
-  --depth-5: #091a27;
+  --depth-1: #4b1738;
+  --depth-2: #411331;
+  --depth-3: #37102a;
+  --depth-4: #2b0c21;
+  --depth-5: #200818;
   --page: var(--depth-1);
-  --solid: rgba(160, 215, 225, 0.13);
+  --solid: rgba(255, 236, 214, 0.12);
   --surface: transparent;
-  --surface-2: rgba(160, 215, 225, 0.12);
-  --panel: rgba(140, 205, 220, 0.075);
-  --sea: #0d3040;
-  --land: #23525f;
-  --ring: #2f6375;
-  --dot: #6f9fac;
-  --label-halo: #0d3040;
-  --ink: #fbeed3;
-  --ink-2: #dfe0d2;
-  --ink-muted: #a9c0c2;
-  --border: rgba(170, 215, 225, 0.16);
-  --border-hi: rgba(190, 225, 232, 0.38);
-  --good: #6f9fac;
-  --good-text: #bcd3d5;
+  --surface-2: rgba(255, 236, 214, 0.11);
+  --dot: #b98aa6;
+  --ink: #fff8ea;
+  --ink-2: #f3e9d8;
+  --ink-muted: #d8cab6;
+  --border: rgba(255, 236, 214, 0.16);
+  --border-hi: rgba(255, 236, 214, 0.4);
+  --good: #b98aa6;
+  --good-text: #eadfce;
   --warning: #ffe08a;
   --warning-fill: #ffe08a;
   --critical: #ff8f80;
   --accent: #ffbe4d;
-  --accent-ink: #0d2c3c;
+  --accent-ink: #2b0c21;
   --accent-hover: #ffd07e;
-  --announce: #fbeed3;
-  --withdraw: #5f8f9d;
-  --plate: #fbeed3;
-  --plate-ink: #0d2c3c;
+  --announce: #fff8ea;
+  --withdraw: #b98aa6;
+  --plate: #fff8ea;
+  --plate-ink: #2b0c21;
+  --on-c: #200818;
+  --on-critical: #2a0f1a;
+  --caught: #7fd6c6;
   --gutter: clamp(18px, 4.5vw, 64px);
   --mono: "Overpass Mono", ui-monospace, Consolas, monospace;
   --radius: 6px;
@@ -48,21 +46,64 @@
   background: var(--depth-1);
   color: var(--ink-2);
 }
+/* Each section stands on its own colour: plum, marigold, cream, plum, blush,
+   then a rose that fades into the plum footer.
+   The light grounds swap in dark text and deeper versions of the network colours. */
+.findings-ground,
+#g-live,
+#g-analysis {
+  --solid: rgba(75, 23, 56, 0.1);
+  --surface-2: rgba(75, 23, 56, 0.08);
+  --ink: #2b0c21;
+  --ink-2: #43203a;
+  --ink-muted: #63405a;
+  --border: rgba(75, 23, 56, 0.18);
+  --border-hi: rgba(75, 23, 56, 0.45);
+  --good: #9a6a88;
+  --good-text: #63405a;
+  --warning: #7d4800;
+  --warning-fill: #e39a12;
+  --critical: #b3152f;
+  --accent: #8a1f5c;
+  --accent-ink: #fff8ea;
+  --accent-hover: #6d1548;
+  --announce: #4b1738;
+  --withdraw: #b07f9c;
+  --plate: #4b1738;
+  --plate-ink: #fff8ea;
+  --on-c: #ffffff;
+  --on-critical: #ffffff;
+  background: var(--page);
+  color: var(--ink-2);
+}
+.findings-ground [style*="--isp"],
+#g-live [style*="--isp"],
+#g-analysis [style*="--isp"],
+.map [style*="--isp"] {
+  --c: oklch(from var(--isp) 0.5 calc(c * 1.35) h);
+}
 .findings-ground {
-  background: linear-gradient(var(--depth-1), var(--depth-2));
+  --page: #ffc24b;
+  --accent: #6b1646;
+  --critical: #9c0f28;
 }
 #g-live {
-  background: linear-gradient(var(--depth-2), var(--depth-3));
+  --page: #fff5e3;
 }
 #g-network {
-  background: linear-gradient(var(--depth-3), var(--depth-4));
+  background: var(--page);
 }
 #g-analysis {
-  background: linear-gradient(var(--depth-4), var(--depth-5));
+  --page: #f8d3db;
 }
-#g-validation,
+#g-validation {
+  --page: #5c1c42;
+  --ink-muted: #f0dfd0;
+  --caught: #c9f5e4;
+  background: linear-gradient(#9a3450, #6a1f4b 45%, var(--depth-4));
+}
 .foot-bleed {
-  background: var(--depth-5) !important;
+  background: var(--depth-4) !important;
 }
 .panel,
 .table-wrap,
@@ -71,9 +112,14 @@
 #driftWrap,
 .incident,
 .sim {
-  background: var(--panel);
-  border-radius: 12px;
-  padding: 22px 24px;
+  border-top: 1px solid var(--border-hi);
+  padding: 18px 0 0;
+}
+.panel .graph-wrap,
+.panel .table-wrap,
+.panel .board {
+  border-top: 0;
+  padding-top: 0;
 }
 * {
   box-sizing: border-box;
@@ -115,7 +161,7 @@ h3,
 .api-error-banner {
   padding: 10px var(--gutter);
   background: var(--warning-fill);
-  color: #0b2332;
+  color: #2b0c21;
   font-size: 14px;
   font-weight: 600;
   text-align: center;
@@ -187,28 +233,8 @@ h1 {
   font-weight: 700;
   color: var(--ink-muted);
 }
-.live-badge::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--ink-muted);
-  flex: none;
-}
 .live-badge.live {
   color: var(--accent);
-}
-.live-badge.live::before {
-  background: var(--accent);
-  animation: pulse 1.8s ease-out infinite;
-}
-@keyframes pulse {
-  from {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
-  }
-  to {
-    box-shadow: 0 0 0 10px transparent;
-  }
 }
 .stale-note {
   font-size: 13px;
@@ -256,12 +282,26 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+/* The globe is a pale earth on the plum page, so it uses dark labels and the
+   deeper network colours, like the light sections below it. */
 .map {
+  --page: #fff8ea;
+  --sea: #fff0d8;
+  --land: #f3bf62;
+  --ring: #b98a4a;
+  --dot: #8a5a3a;
+  --label-halo: #fff0d8;
+  --ink: #2b0c21;
+  --ink-2: #43203a;
+  --ink-muted: #63405a;
   position: relative;
   min-width: 0;
   align-self: end;
 }
+/* The globe is wider than its column: let it run to the window edge, not stop short of it. */
 .map svg {
+  overflow: visible;
+  clip-path: inset(0 -100vw 0 0);
   display: block;
   width: 100%;
   height: auto;
@@ -336,7 +376,7 @@ h1 {
   list-style: none;
   font-size: 14px;
   color: var(--ink);
-  background: #0b2332e0;
+  background: var(--page);
   border-radius: 8px;
 }
 .key li {
@@ -447,48 +487,27 @@ h1 {
 .stat-ground {
   border-top: 1px solid var(--border);
 }
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.stat-line {
   max-width: 1480px;
+  min-height: 104px;
   margin: 0 auto;
-  padding: 0 var(--gutter);
-  min-height: 118px;
-}
-.stat-tile {
-  padding: 20px 20px 18px;
-  border-left: 1px solid var(--border);
-}
-.stat-tile:first-child {
-  border-left: 0;
-  padding-left: 0;
-}
-.stat-tile .value {
-  font-size: 32px;
-  font-weight: 800;
-  color: var(--ink);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.stat-tile .label {
-  font-size: 14px;
+  padding: 24px var(--gutter) 26px;
+  font-size: 18px;
+  line-height: 1.6;
   color: var(--ink-2);
 }
-.stat-tile .sub {
-  font-size: 13px;
-  color: var(--ink-muted);
+.stat-line .value {
+  color: var(--ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
-.stat-tile .sub .c {
+.stat-line .c {
   color: var(--critical);
 }
-.stat-tile .sub .w {
+.stat-line .w {
   color: var(--warning);
 }
-.stat-tile.critical .value {
-  color: var(--critical);
-}
-.stat-tile .value.flash {
+.stat-line .value.flash {
   animation: flash 700ms ease;
 }
 @keyframes flash {

@@ -34,7 +34,7 @@
 }
 .hop.origin {
   background: var(--c, var(--plate));
-  color: #0b2332;
+  color: var(--on-c);
   font-weight: 700;
 }
 .feed-empty {
@@ -264,7 +264,7 @@ td.path {
 }
 .board .plate {
   background: var(--c);
-  color: #0b2332;
+  color: var(--on-c);
   box-shadow: none;
 }
 .board-row .lbl {
@@ -337,7 +337,7 @@ td.path {
 }
 .graph-wrap .node[data-side="l"] text,
 .graph-wrap .node[data-side="l"] text.asn {
-  fill: #0b2332;
+  fill: var(--on-c);
 }
 .graph-wrap .graph-empty {
   fill: var(--ink-muted);

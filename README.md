@@ -99,7 +99,7 @@ Real results from running this, not projections:
 
 ### UI/UX: Routes Under the Sea
 
-The map sets the palette. India's routes reach the world under the sea, so the page is the sea: one ocean colour that deepens gradually as you scroll, with no seams between sections, and sand for text and labels. The nine networks share one matched set of bright tones, like lit cables, and each keeps its own from the routing tree through the live feed, the network board and every chart. Red and pale yellow are reserved for what RPKI rejects or can't verify, and marigold for what is live, clickable or a headline number. Type is Overpass, a family based on highway signs, and AS paths are drawn as stops on a road.
+Each section has its own ground, so it is always clear which part of the analysis is on screen: plum for the map and the networks, marigold for the key findings, cream for live traffic, blush for the captured record and green for validation. Each network keeps one colour family through every chart, bright on the dark grounds and deeper on the light ones.
 
 ### Resilience & Accessibility
 

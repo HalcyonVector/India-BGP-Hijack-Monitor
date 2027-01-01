@@ -51,7 +51,8 @@
   background: var(--depth-1);
   color: var(--ink-2);
 }
-/* Each section stands on its own colour: plum, marigold, cream, plum, blush, green, plum.
+/* Each section stands on its own colour: plum, marigold, cream, plum, blush,
+   then a rose that fades into the plum footer.
    The light grounds swap in dark text and deeper versions of the network colours. */
 .findings-ground,
 #g-live,
@@ -101,8 +102,10 @@
   --page: #f8d3db;
 }
 #g-validation {
-  --page: #143d2e;
-  background: var(--page);
+  --page: #5c1c42;
+  --ink-muted: #f0dfd0;
+  --caught: #c9f5e4;
+  background: linear-gradient(#9a3450, #6a1f4b 45%, var(--depth-4));
 }
 .foot-bleed {
   background: var(--depth-4) !important;

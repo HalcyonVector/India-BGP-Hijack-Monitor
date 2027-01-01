@@ -99,7 +99,7 @@ Real results from running this, not projections:
 
 ### UI/UX: Routes Under the Sea
 
-Each section has its own ground, so it is always clear which part of the analysis is on screen: plum for the map and the networks, marigold for the key findings, cream for live traffic, blush for the captured record and green for validation. Each network keeps one colour family through every chart, bright on the dark grounds and deeper on the light ones.
+Each section has its own ground, so it is always clear which part of the analysis is on screen: plum for the map and the networks, marigold for the key findings, cream for live traffic, blush for the captured record and a rose fading into plum for validation. Each network keeps one colour family through every chart, bright on the dark grounds and deeper on the light ones.
 
 ### Resilience & Accessibility
 

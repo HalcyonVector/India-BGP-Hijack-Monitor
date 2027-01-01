@@ -6,7 +6,7 @@
   display: flex;
   gap: 30px;
   padding: 0 var(--gutter);
-  background: #0b2332f5;
+  background: #2b0c21f5;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   overflow-x: auto;
@@ -217,7 +217,7 @@ button:hover {
   border-color: var(--accent);
 }
 select option {
-  background: #0d2c3c;
+  background: var(--page);
 }
 
 /* ---- Live feed ---- */

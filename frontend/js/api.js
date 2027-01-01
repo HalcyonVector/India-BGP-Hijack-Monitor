@@ -30,7 +30,7 @@ function esc(s) {
 }
 
 // One colour per network, kept through every chart: bright tones at a similar
-// lightness, so they read as one set on the ocean ground. The two Airtel
+// lightness, so they read as one set on the plum ground. The two Airtel
 // networks share a family; none is the red or yellow used for problems.
 const ISP_COLOURS = {
   24560: "#f2719f",

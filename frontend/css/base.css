@@ -5,38 +5,41 @@
      and each keeps its own through every chart. Marigold = live, clickable,
      headline; signal red = rejected or low; pale yellow = can't be verified. */
 :root {
-  --depth-1: #123f50;
-  --depth-2: #0f3546;
-  --depth-3: #0d2c3c;
-  --depth-4: #0b2332;
-  --depth-5: #091a27;
+  --depth-1: #4b1738;
+  --depth-2: #411331;
+  --depth-3: #37102a;
+  --depth-4: #2b0c21;
+  --depth-5: #200818;
   --page: var(--depth-1);
-  --solid: rgba(160, 215, 225, 0.13);
+  --solid: rgba(255, 236, 214, 0.12);
   --surface: transparent;
-  --surface-2: rgba(160, 215, 225, 0.12);
-  --panel: rgba(140, 205, 220, 0.075);
-  --sea: #0d3040;
-  --land: #23525f;
-  --ring: #2f6375;
-  --dot: #6f9fac;
-  --label-halo: #0d3040;
-  --ink: #fbeed3;
-  --ink-2: #dfe0d2;
-  --ink-muted: #a9c0c2;
-  --border: rgba(170, 215, 225, 0.16);
-  --border-hi: rgba(190, 225, 232, 0.38);
-  --good: #6f9fac;
-  --good-text: #bcd3d5;
+  --surface-2: rgba(255, 236, 214, 0.11);
+  --panel: rgba(255, 236, 214, 0.065);
+  --sea: #330e27;
+  --land: #6d2b55;
+  --ring: #85406c;
+  --dot: #b98aa6;
+  --label-halo: #330e27;
+  --ink: #fff8ea;
+  --ink-2: #f3e9d8;
+  --ink-muted: #d8cab6;
+  --border: rgba(255, 236, 214, 0.16);
+  --border-hi: rgba(255, 236, 214, 0.4);
+  --good: #b98aa6;
+  --good-text: #eadfce;
   --warning: #ffe08a;
   --warning-fill: #ffe08a;
   --critical: #ff8f80;
   --accent: #ffbe4d;
-  --accent-ink: #0d2c3c;
+  --accent-ink: #2b0c21;
   --accent-hover: #ffd07e;
-  --announce: #fbeed3;
-  --withdraw: #5f8f9d;
-  --plate: #fbeed3;
-  --plate-ink: #0d2c3c;
+  --announce: #fff8ea;
+  --withdraw: #b98aa6;
+  --plate: #fff8ea;
+  --plate-ink: #2b0c21;
+  --on-c: #200818;
+  --on-critical: #2a0f1a;
+  --caught: #7fd6c6;
   --gutter: clamp(18px, 4.5vw, 64px);
   --mono: "Overpass Mono", ui-monospace, Consolas, monospace;
   --radius: 6px;
@@ -48,21 +51,61 @@
   background: var(--depth-1);
   color: var(--ink-2);
 }
+/* Each section stands on its own colour: plum, marigold, cream, plum, blush, green, plum.
+   The light grounds swap in dark text and deeper versions of the network colours. */
+.findings-ground,
+#g-live,
+#g-analysis {
+  --solid: rgba(75, 23, 56, 0.1);
+  --surface-2: rgba(75, 23, 56, 0.08);
+  --panel: rgba(255, 255, 255, 0.55);
+  --ink: #2b0c21;
+  --ink-2: #43203a;
+  --ink-muted: #63405a;
+  --border: rgba(75, 23, 56, 0.18);
+  --border-hi: rgba(75, 23, 56, 0.45);
+  --good: #9a6a88;
+  --good-text: #63405a;
+  --warning: #7d4800;
+  --warning-fill: #e39a12;
+  --critical: #b3152f;
+  --accent: #8a1f5c;
+  --accent-ink: #fff8ea;
+  --accent-hover: #6d1548;
+  --announce: #4b1738;
+  --withdraw: #b07f9c;
+  --plate: #4b1738;
+  --plate-ink: #fff8ea;
+  --on-c: #ffffff;
+  --on-critical: #ffffff;
+  background: var(--page);
+  color: var(--ink-2);
+}
+.findings-ground [style*="--isp"],
+#g-live [style*="--isp"],
+#g-analysis [style*="--isp"] {
+  --c: color-mix(in srgb, var(--isp) 52%, #3a0030);
+}
 .findings-ground {
-  background: linear-gradient(var(--depth-1), var(--depth-2));
+  --page: #ffc24b;
+  --accent: #6b1646;
+  --critical: #9c0f28;
 }
 #g-live {
-  background: linear-gradient(var(--depth-2), var(--depth-3));
+  --page: #fff5e3;
 }
 #g-network {
-  background: linear-gradient(var(--depth-3), var(--depth-4));
+  background: var(--page);
 }
 #g-analysis {
-  background: linear-gradient(var(--depth-4), var(--depth-5));
+  --page: #f8d3db;
 }
-#g-validation,
+#g-validation {
+  --page: #143d2e;
+  background: var(--page);
+}
 .foot-bleed {
-  background: var(--depth-5) !important;
+  background: var(--depth-4) !important;
 }
 .panel,
 .table-wrap,
@@ -115,7 +158,7 @@ h3,
 .api-error-banner {
   padding: 10px var(--gutter);
   background: var(--warning-fill);
-  color: #0b2332;
+  color: #2b0c21;
   font-size: 14px;
   font-weight: 600;
   text-align: center;
@@ -336,7 +379,7 @@ h1 {
   list-style: none;
   font-size: 14px;
   color: var(--ink);
-  background: #0b2332e0;
+  background: #2b0c21e0;
   border-radius: 8px;
 }
 .key li {

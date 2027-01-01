@@ -35,52 +35,27 @@ async function loadStatus(saved) {
     perMin = Math.round(sum / 5);
   }
   const sev = s.events_by_severity || {};
-  const tiles = [
-    {
-      value: compactNumber(s.baseline_prefix_count),
-      label: "prefixes in the baseline",
-      sub: `${s.tracked_asn_count} Indian networks`,
-    },
-    {
-      value: perMin === null ? "n/a" : compactNumber(perMin),
-      label: "prefix updates a minute",
-      sub: "average of the last 5 minutes",
-    },
-    {
-      value: compactNumber(s.messages_seen ?? 0),
-      label: "BGP messages read",
-      sub: saved
-        ? `in the capture saved ${timeAgo(_savedAt)}`
-        : s.started_at
-          ? `since the server woke, ${timeAgo(s.started_at)}`
-          : "",
-    },
-    {
-      value: s.total_events,
-      label: "announcements flagged",
-      cls: sev.critical > 0 ? "critical" : "",
-      sub: `<span class="c">${sev.critical ?? 0} critical</span>, <span class="w">${sev.warning ?? 0} warning</span>, ${sev.info ?? 0} info`,
-    },
-  ];
-  const grid = document.getElementById("statGrid");
-  const prev = [...grid.querySelectorAll(".value")].map((v) => v.textContent);
-  renderIfChanged(
-    "status",
-    tiles,
-    grid,
-    tiles
-      .map(
-        (t) => `
-    <div class="stat-tile ${t.cls || ""}">
-      <div class="value">${t.value}</div>
-      <div class="label">${t.label}</div>
-      ${t.sub ? `<div class="sub">${t.sub}</div>` : ""}
-    </div>
-  `,
-      )
-      .join(""),
-  );
-  grid.querySelectorAll(".value").forEach((v, i) => {
+  const since = saved
+    ? ` in the capture saved ${timeAgo(_savedAt)}`
+    : s.started_at
+      ? ` since the server woke ${timeAgo(s.started_at)}`
+      : "";
+  const num = (n) => `<span class="value">${n}</span>`;
+  const rate =
+    perMin === null
+      ? ""
+      : ` Over the last 5 minutes, ${num(compactNumber(perMin))} prefix updates arrived a minute on average.`;
+  const html =
+    `Every route is compared with a baseline of ${num(compactNumber(s.baseline_prefix_count))} prefixes ` +
+    `from ${s.tracked_asn_count} Indian networks. The monitor read ` +
+    `${num(compactNumber(s.messages_seen ?? 0))} BGP messages${since}.${rate} ` +
+    `Announcements flagged: ${num(s.total_events)} ` +
+    `(<span class="c">${sev.critical ?? 0} critical</span>, ` +
+    `<span class="w">${sev.warning ?? 0} warning</span>, ${sev.info ?? 0} info).`;
+  const line = document.getElementById("statLine");
+  const prev = [...line.querySelectorAll(".value")].map((v) => v.textContent);
+  renderIfChanged("status", html, line, html);
+  line.querySelectorAll(".value").forEach((v, i) => {
     if (prev.length && prev[i] !== v.textContent) v.classList.add("flash");
   });
 }

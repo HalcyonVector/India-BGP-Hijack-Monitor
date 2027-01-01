@@ -14,7 +14,6 @@
   --solid: rgba(255, 236, 214, 0.12);
   --surface: transparent;
   --surface-2: rgba(255, 236, 214, 0.11);
-  --panel: rgba(255, 236, 214, 0.065);
   --sea: #330e27;
   --land: #6d2b55;
   --ring: #85406c;
@@ -59,7 +58,6 @@
 #g-analysis {
   --solid: rgba(75, 23, 56, 0.1);
   --surface-2: rgba(75, 23, 56, 0.08);
-  --panel: rgba(255, 255, 255, 0.55);
   --ink: #2b0c21;
   --ink-2: #43203a;
   --ink-muted: #63405a;
@@ -117,9 +115,14 @@
 #driftWrap,
 .incident,
 .sim {
-  background: var(--panel);
-  border-radius: 12px;
-  padding: 22px 24px;
+  border-top: 1px solid var(--border-hi);
+  padding: 18px 0 0;
+}
+.panel .graph-wrap,
+.panel .table-wrap,
+.panel .board {
+  border-top: 0;
+  padding-top: 0;
 }
 * {
   box-sizing: border-box;
@@ -233,28 +236,8 @@ h1 {
   font-weight: 700;
   color: var(--ink-muted);
 }
-.live-badge::before {
-  content: "";
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--ink-muted);
-  flex: none;
-}
 .live-badge.live {
   color: var(--accent);
-}
-.live-badge.live::before {
-  background: var(--accent);
-  animation: pulse 1.8s ease-out infinite;
-}
-@keyframes pulse {
-  from {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent);
-  }
-  to {
-    box-shadow: 0 0 0 10px transparent;
-  }
 }
 .stale-note {
   font-size: 13px;
@@ -493,48 +476,27 @@ h1 {
 .stat-ground {
   border-top: 1px solid var(--border);
 }
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+.stat-line {
   max-width: 1480px;
+  min-height: 104px;
   margin: 0 auto;
-  padding: 0 var(--gutter);
-  min-height: 118px;
-}
-.stat-tile {
-  padding: 20px 20px 18px;
-  border-left: 1px solid var(--border);
-}
-.stat-tile:first-child {
-  border-left: 0;
-  padding-left: 0;
-}
-.stat-tile .value {
-  font-size: 32px;
-  font-weight: 800;
-  color: var(--ink);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.stat-tile .label {
-  font-size: 14px;
+  padding: 24px var(--gutter) 26px;
+  font-size: 18px;
+  line-height: 1.6;
   color: var(--ink-2);
 }
-.stat-tile .sub {
-  font-size: 13px;
-  color: var(--ink-muted);
+.stat-line .value {
+  color: var(--ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
 }
-.stat-tile .sub .c {
+.stat-line .c {
   color: var(--critical);
 }
-.stat-tile .sub .w {
+.stat-line .w {
   color: var(--warning);
 }
-.stat-tile.critical .value {
-  color: var(--critical);
-}
-.stat-tile .value.flash {
+.stat-line .value.flash {
   animation: flash 700ms ease;
 }
 @keyframes flash {
